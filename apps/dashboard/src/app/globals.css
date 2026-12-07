@@ -1,10 +1,11 @@
 @import "tailwindcss";
 
 /*
- * LunaEcho dashboard: Material 3 Expressive, in the same design language as
- * shadowokami.com/LunaEcho. Colour roles are the LunaEcho M3 scheme (seed #ff85d2,
- * tertiary #d29bff), type is Roboto Flex with a condensed display width, and
- * shapes and springs come from the same token set as the product page.
+ * LunaEcho dashboard: Material 3 Expressive in the LunaEcho night-sky look of
+ * shadowokami.com/LunaEcho. The surfaces are night blue; the accents are the logo's
+ * three colours (pink #ff9ad0, lavender #b9a2ff, sky blue #86d0ff) and the gradient
+ * between them. Type is Roboto Flex with a condensed display width, and shapes and
+ * springs come from the same token set as the product page.
  */
 
 @font-face {
@@ -31,35 +32,40 @@
 }
 
 @theme {
-  /* Surfaces, lowest to highest. The page itself is the lowest surface mixed 38 % with black. */
-  --color-background: #080506;
-  --color-surface-lowest: #140c10;
-  --color-surface-low: #22191e;
-  --color-surface: #261d22;
-  --color-surface-high: #31272c;
-  --color-surface-highest: #3c3237;
-  --color-surface-bright: #41363b;
-  --color-on-surface: #efdee5;
-  --color-muted: #d8c0cb;
-  --color-faint: #a08b95;
-  --color-outline: #53424b;
-  --color-outline-strong: #a08b95;
+  /* Night-blue surfaces, lowest to highest. */
+  --color-background: #07061a;
+  --color-surface-lowest: #0d0b22;
+  --color-surface-low: #131129;
+  --color-surface: #1a1736;
+  --color-surface-high: #221e42;
+  --color-surface-highest: #2b2650;
+  --color-surface-bright: #342e5e;
+  --color-on-surface: #efeaff;
+  --color-muted: #c9c2e6;
+  --color-faint: #8f88b3;
+  --color-outline: #3a3460;
+  --color-outline-strong: #8f88b3;
 
-  /* Accent roles. */
-  --color-primary: #ffb4de;
-  --color-primary-strong: #ff85d2;
-  --color-on-primary: #600049;
-  --color-primary-container: #ff85d2;
-  --color-on-primary-container: #7b125f;
-  --color-secondary-container: #3d2d36;
-  --color-on-secondary-container: #f2dce7;
-  --color-tertiary: #e2bcff;
-  --color-tertiary-container: #cf98fc;
-  --color-on-tertiary-container: #5b2885;
+  /* The logo's three colours. */
+  --color-pink: #ff9ad0;
+  --color-lavender: #b9a2ff;
+  --color-sky: #86d0ff;
+
+  /* Accent roles: pink leads, lavender is the tertiary. Text on the gradient is deep navy. */
+  --color-primary: #ff9ad0;
+  --color-primary-strong: #ffb6dc;
+  --color-on-primary: #1a1238;
+  --color-primary-container: #ff9ad0;
+  --color-on-primary-container: #3d0c2e;
+  --color-secondary-container: #2a2452;
+  --color-on-secondary-container: #e6defc;
+  --color-tertiary: #b9a2ff;
+  --color-tertiary-container: #8f74ef;
+  --color-on-tertiary-container: #1a1238;
   --color-success: #8fe3b0;
-  --color-success-container: #0f5132;
+  --color-success-container: #0f4a35;
   --color-danger: #ffb4ab;
-  --color-danger-container: #93000a;
+  --color-danger-container: #7a1630;
   --color-on-danger-container: #ffdad6;
 
   /* Shape scale (M3 Expressive corner tokens). */
@@ -73,11 +79,14 @@
   --font-sans: "Roboto Flex", "Segoe UI", system-ui, sans-serif;
 
   /* The hairline edge of every card, instead of an outline border. */
-  --shadow-edge: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+  --shadow-edge: inset 0 0 0 1px rgb(255 255 255 / 0.07);
 }
 
 :root {
   color-scheme: dark;
+
+  /* The logo gradient, used for primary buttons, switches that are on, and highlights. */
+  --gradient: linear-gradient(135deg, #ff9ad0, #b9a2ff 50%, #86d0ff);
 
   /* Motion: M3 Expressive springs as cubic-bezier approximations. */
   --spring-fast: cubic-bezier(0.3, 1.18, 0.4, 1);
@@ -610,7 +619,7 @@
 
 html {
   overflow-x: clip;
-  scrollbar-color: var(--color-primary-container) var(--color-surface-lowest);
+  scrollbar-color: var(--color-tertiary-container) var(--color-surface-lowest);
 }
 
 body {
@@ -624,7 +633,10 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* The product page's backdrop, toned down for a work surface: one soft glow per accent. */
+/*
+ * The night sky of the product page, calmer for a work surface: three soft nebulas in the
+ * logo's colours, a faint star field, and the grid drawn in the logo gradient.
+ */
 body::before {
   position: fixed;
   inset: 0;
@@ -632,44 +644,57 @@ body::before {
   content: "";
   pointer-events: none;
   background:
-    radial-gradient(
-      52rem 38rem at 85% -6%,
-      color-mix(in srgb, var(--color-primary-container) 14%, transparent),
-      transparent 70%
-    ),
-    radial-gradient(
-      40rem 34rem at 6% 62%,
-      color-mix(in srgb, var(--color-tertiary) 5%, transparent),
-      transparent 72%
-    );
+    radial-gradient(52rem 38rem at 88% -8%, rgb(255 154 208 / 0.13), transparent 70%),
+    radial-gradient(44rem 36rem at 0% 55%, rgb(185 162 255 / 0.1), transparent 72%),
+    radial-gradient(40rem 30rem at 95% 105%, rgb(134 208 255 / 0.08), transparent 70%),
+    radial-gradient(1.2px 1.2px at 12% 18%, rgb(255 255 255 / 0.8), transparent),
+    radial-gradient(1px 1px at 33% 72%, rgb(255 214 238 / 0.7), transparent),
+    radial-gradient(1.4px 1.4px at 58% 12%, rgb(255 255 255 / 0.8), transparent),
+    radial-gradient(1px 1px at 77% 44%, rgb(214 233 255 / 0.7), transparent),
+    radial-gradient(1.2px 1.2px at 91% 81%, rgb(255 255 255 / 0.7), transparent),
+    radial-gradient(1px 1px at 46% 39%, rgb(255 255 255 / 0.6), transparent),
+    radial-gradient(1px 1px at 6% 88%, rgb(214 233 255 / 0.7), transparent),
+    radial-gradient(1.3px 1.3px at 67% 92%, rgb(255 214 238 / 0.7), transparent),
+    radial-gradient(1px 1px at 24% 46%, rgb(255 255 255 / 0.6), transparent),
+    radial-gradient(1px 1px at 84% 22%, rgb(255 255 255 / 0.7), transparent),
+    linear-gradient(180deg, #0d0b22, #07061a 55%, #05040f);
+  background-size:
+    auto,
+    auto,
+    auto,
+    520px 520px,
+    520px 520px,
+    520px 520px,
+    520px 520px,
+    520px 520px,
+    520px 520px,
+    520px 520px,
+    520px 520px,
+    520px 520px,
+    520px 520px,
+    auto;
 }
 
-/* The product page's grid: faint pink-tinted lines that fade out towards the edges. */
+/* The grid, filled with the logo gradient and fading out towards the bottom. */
 body::after {
   position: fixed;
   inset: 0;
   z-index: -4;
   content: "";
   pointer-events: none;
-  --grid-line: color-mix(in srgb, var(--color-primary) 9%, rgb(255 255 255 / 0.055));
-  background-image:
-    linear-gradient(var(--grid-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-  background-position: center top;
-  background-size: 72px 72px;
-  mask-image: radial-gradient(
-    130% 95% at 50% 10%,
-    #000 20%,
-    rgb(0 0 0 / 0.35) 62%,
-    transparent 92%
-  );
+  opacity: 0.1;
+  background: var(--gradient);
+  mask:
+    linear-gradient(#000 1px, transparent 1px) center top / 72px 72px,
+    linear-gradient(90deg, #000 1px, transparent 1px) center top / 72px 72px;
+  mask-composite: add;
 }
 
 /* Top app bar: a floating near-black glass pill that firms up once the page scrolls. */
 .app-bar {
-  background: color-mix(in srgb, var(--color-background) 58%, transparent);
+  background: rgb(13 11 34 / 0.6);
   box-shadow:
-    inset 0 0 0 1px rgb(255 255 255 / 0.07),
+    inset 0 0 0 1px rgb(185 162 255 / 0.14),
     inset 0 1px 0 rgb(255 255 255 / 0.05);
   backdrop-filter: blur(22px) saturate(140%);
 }
@@ -700,6 +725,11 @@ body::after {
 :focus-visible {
   outline: 3px solid var(--color-primary);
   outline-offset: 3px;
+}
+
+/* Search fields show focus on their own rounded container instead. */
+.bare-input:focus-visible {
+  outline: none;
 }
 
 /* ─── Type roles ─────────────────────────────────────────────────────────── */
@@ -742,6 +772,14 @@ body::after {
   letter-spacing: -0.005em;
   line-height: 0.95;
   text-wrap: balance;
+}
+
+/* Text in the logo gradient, for the wordmark's "Echo" and big numbers. */
+.text-gradient {
+  color: transparent;
+  background: var(--gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
 }
 
 /* The hollow "Echo" of the LunaEcho wordmark. */
@@ -788,15 +826,30 @@ body::after {
   clip-path: var(--shape-gem);
 }
 
-/* Icon tiles: a soft shape holding the icon. Neutral by default; pink only for what is on. */
+/*
+ * Icon tiles: a soft shape holding the icon. Neutral by default; what is on takes one of the
+ * logo's colours, set with --tile (pink unless a tile-* class picks another).
+ */
 .icon-tile {
   background: color-mix(in srgb, var(--color-on-surface) 8%, transparent);
   color: var(--color-muted);
 }
 
 .icon-tile-on {
-  background: color-mix(in srgb, var(--color-primary) 14%, transparent);
-  color: var(--color-primary);
+  background: color-mix(in srgb, var(--tile, var(--color-pink)) 14%, transparent);
+  color: var(--tile, var(--color-pink));
+}
+
+.tile-pink {
+  --tile: var(--color-pink);
+}
+
+.tile-lavender {
+  --tile: var(--color-lavender);
+}
+
+.tile-sky {
+  --tile: var(--color-sky);
 }
 
 .icon-tile-off {
@@ -869,6 +922,74 @@ body::after {
   > svg {
   rotate: -45deg;
   transition: rotate var(--spring-default-duration) var(--spring-default);
+}
+
+/*
+ * Glass panels: night-blue cards with a faint lavender-to-pink edge, like the product page.
+ * .glass-lit swaps the edge for the full logo gradient, for what should stand out.
+ */
+.glass {
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(var(--color-surface-low), var(--color-surface-low)) padding-box,
+    linear-gradient(
+        150deg,
+        rgb(185 162 255 / 0.3),
+        rgb(255 255 255 / 0.05) 40%,
+        rgb(255 255 255 / 0.04) 70%,
+        rgb(255 154 208 / 0.22)
+      )
+      border-box;
+}
+
+.glass-lit {
+  border: 1.5px solid transparent;
+  background:
+    radial-gradient(80% 60% at 100% 0%, rgb(255 154 208 / 0.12), transparent 70%) padding-box,
+    linear-gradient(var(--color-surface), var(--color-surface)) padding-box,
+    var(--gradient) border-box;
+}
+
+/* Primary actions are filled with the logo gradient. */
+.bg-gradient {
+  background: var(--gradient);
+}
+
+.glow {
+  box-shadow: 0 10px 30px -10px rgb(255 154 208 / 0.6);
+}
+
+/* A progress ring: --value is 0 to 1. */
+.ring-progress {
+  border-radius: 50%;
+  background: conic-gradient(
+    #ff9ad0,
+    #b9a2ff calc(var(--value) * 180deg),
+    #86d0ff calc(var(--value) * 360deg),
+    rgb(255 255 255 / 0.08) 0
+  );
+  mask: radial-gradient(closest-side, transparent 78%, #000 80%);
+}
+
+/* The drawn dashboard on the start page: tilted glass cards. */
+.preview-card {
+  border-radius: 24px;
+  background: rgb(19 17 41 / 0.88);
+  box-shadow:
+    inset 0 0 0 1px rgb(185 162 255 / 0.2),
+    0 30px 70px -30px #000;
+  backdrop-filter: blur(10px);
+}
+
+@keyframes float-slow {
+  50% {
+    translate: 0 -10px;
+    rotate: -3deg;
+  }
+}
+
+.float-slow {
+  animation: float-slow 7s ease-in-out infinite;
 }
 
 /* Expressive containers round further and lift on hover, with a spring. */
@@ -972,8 +1093,9 @@ body::after {
 
 .m3-switch:checked,
 .m3-switch[data-on="true"] {
-  border-color: var(--color-primary);
-  background: var(--color-primary);
+  border-color: transparent;
+  background: var(--gradient);
+  box-shadow: 0 0 14px -2px rgb(185 162 255 / 0.7);
 }
 
 .m3-switch:checked::after,
@@ -982,7 +1104,7 @@ body::after {
   left: 22px;
   width: 24px;
   height: 24px;
-  background: var(--color-on-primary);
+  background: #fff;
 }
 
 button:hover > .m3-switch::after,

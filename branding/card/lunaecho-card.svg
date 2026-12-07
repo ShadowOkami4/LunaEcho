@@ -1,0 +1,288 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="1200" height="630" viewBox="0 0 1200 630">
+  <title>LunaEcho project card</title>
+  <defs>
+    <linearGradient id="mark-grad" gradientUnits="userSpaceOnUse" x1="96" y1="96" x2="432" y2="416">
+      <stop offset="0" stop-color="#FF9AD0"/><stop offset="0.5" stop-color="#B9A2FF"/><stop offset="1" stop-color="#86D0FF"/>
+    </linearGradient>
+    <radialGradient id="mark-glow" gradientUnits="userSpaceOnUse" cx="240" cy="256" r="230">
+      <stop offset="0" stop-color="#B9A2FF" stop-opacity="0.38"/><stop offset="1" stop-color="#B9A2FF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="avatar-grad" gradientUnits="userSpaceOnUse" x1="96" y1="96" x2="432" y2="416">
+      <stop offset="0" stop-color="#FF9AD0"/><stop offset="0.5" stop-color="#B9A2FF"/><stop offset="1" stop-color="#86D0FF"/>
+    </linearGradient>
+    <radialGradient id="avatar-glow" gradientUnits="userSpaceOnUse" cx="240" cy="256" r="230">
+      <stop offset="0" stop-color="#B9A2FF" stop-opacity="0.38"/><stop offset="1" stop-color="#B9A2FF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="card-bg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1200" y2="630">
+      <stop offset="0" stop-color="#110D29"/><stop offset="0.6" stop-color="#0A081D"/><stop offset="1" stop-color="#060513"/>
+    </linearGradient>
+    <radialGradient id="card-glow-pink" gradientUnits="userSpaceOnUse" cx="950" cy="190" r="420">
+      <stop offset="0" stop-color="#B9A2FF" stop-opacity="0.16"/><stop offset="1" stop-color="#B9A2FF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="card-glow-blue" gradientUnits="userSpaceOnUse" cx="330" cy="330" r="460">
+      <stop offset="0" stop-color="#86D0FF" stop-opacity="0.08"/><stop offset="1" stop-color="#86D0FF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="word-grad" gradientUnits="userSpaceOnUse" x1="366" y1="-112" x2="712" y2="0">
+      <stop offset="0" stop-color="#FF9AD0"/><stop offset="0.5" stop-color="#B9A2FF"/><stop offset="1" stop-color="#86D0FF"/>
+    </linearGradient>
+    <linearGradient id="bar-grad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FF9AD0"/><stop offset="1" stop-color="#B9A2FF"/></linearGradient>
+    <linearGradient id="badge-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF8CC6"/><stop offset="1" stop-color="#9B7BFF"/></linearGradient>
+    <linearGradient id="art-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7C5CFF"/><stop offset="1" stop-color="#3E9BE8"/></linearGradient>
+  </defs>
+  <g id="background" inkscape:groupmode="layer" inkscape:label="Background">
+      <rect id="background-fill" x="0" y="0" width="1200" height="630" fill="url(#card-bg)"/>
+      <rect id="background-glow-brand" x="0" y="0" width="1200" height="630" fill="url(#card-glow-pink)"/>
+      <rect id="background-glow-chat" x="0" y="0" width="1200" height="630" fill="url(#card-glow-blue)"/>
+  </g>
+  <g id="stars" inkscape:groupmode="layer" inkscape:label="Stars">
+      <circle cx="613.9" cy="333.87" r="1.33" fill="#FFFFFF" fill-opacity="0.33"/>
+      <circle cx="1020.93" cy="338.95" r="0.7" fill="#FFFFFF" fill-opacity="0.31"/>
+      <circle cx="729.28" cy="283.7" r="1.18" fill="#FFFFFF" fill-opacity="0.42"/>
+      <circle cx="503.97" cy="422.23" r="1.42" fill="#FFFFFF" fill-opacity="0.18"/>
+      <circle cx="214.22" cy="173.95" r="1.08" fill="#FFFFFF" fill-opacity="0.25"/>
+      <circle cx="699.01" cy="80.31" r="1.32" fill="#FFFFFF" fill-opacity="0.32"/>
+      <circle cx="502.1" cy="531.88" r="1.57" fill="#FFFFFF" fill-opacity="0.39"/>
+      <circle cx="381.13" cy="392.56" r="0.9" fill="#FFFFFF" fill-opacity="0.14"/>
+      <circle cx="889.09" cy="615.93" r="0.96" fill="#FFFFFF" fill-opacity="0.17"/>
+      <circle cx="892.26" cy="218.74" r="1.26" fill="#FFFFFF" fill-opacity="0.32"/>
+      <circle cx="1014.61" cy="90.23" r="1.62" fill="#FFFFFF" fill-opacity="0.41"/>
+      <circle cx="461.65" cy="16.01" r="0.69" fill="#FFFFFF" fill-opacity="0.41"/>
+      <circle cx="596.71" cy="331.45" r="0.92" fill="#FFFFFF" fill-opacity="0.3"/>
+      <circle cx="881.07" cy="56.01" r="1.37" fill="#FFFFFF" fill-opacity="0.14"/>
+      <circle cx="533.45" cy="399.92" r="1.78" fill="#FFFFFF" fill-opacity="0.27"/>
+      <circle cx="559.41" cy="222.34" r="0.66" fill="#FFFFFF" fill-opacity="0.38"/>
+      <circle cx="503.32" cy="478.46" r="0.96" fill="#FFFFFF" fill-opacity="0.31"/>
+      <circle cx="417.39" cy="530.71" r="0.79" fill="#FFFFFF" fill-opacity="0.16"/>
+      <circle cx="756.27" cy="392.89" r="0.75" fill="#FFFFFF" fill-opacity="0.25"/>
+      <circle cx="453.14" cy="590.5" r="1.62" fill="#FFFFFF" fill-opacity="0.34"/>
+      <circle cx="493.05" cy="578.83" r="1.3" fill="#FFFFFF" fill-opacity="0.27"/>
+      <circle cx="369.43" cy="324.14" r="0.61" fill="#FFFFFF" fill-opacity="0.43"/>
+      <circle cx="361.92" cy="257.13" r="0.75" fill="#FFFFFF" fill-opacity="0.15"/>
+      <circle cx="894.12" cy="343.05" r="1.22" fill="#FFFFFF" fill-opacity="0.16"/>
+      <circle cx="671.62" cy="391.88" r="1.66" fill="#FFFFFF" fill-opacity="0.46"/>
+      <circle cx="717.83" cy="380.36" r="1.29" fill="#FFFFFF" fill-opacity="0.29"/>
+      <circle cx="113.32" cy="410.6" r="1.38" fill="#FFFFFF" fill-opacity="0.47"/>
+      <circle cx="852.65" cy="85.1" r="0.77" fill="#FFFFFF" fill-opacity="0.35"/>
+      <circle cx="1166.5" cy="216.39" r="1.71" fill="#FFFFFF" fill-opacity="0.25"/>
+      <circle cx="912.82" cy="411.91" r="0.69" fill="#FFFFFF" fill-opacity="0.22"/>
+      <circle cx="796.81" cy="310.2" r="1.35" fill="#FFFFFF" fill-opacity="0.2"/>
+      <circle cx="861.74" cy="198.4" r="0.71" fill="#FFFFFF" fill-opacity="0.31"/>
+      <circle cx="457.11" cy="114.07" r="1.58" fill="#FFFFFF" fill-opacity="0.45"/>
+      <circle cx="900.73" cy="3.18" r="1.12" fill="#FFFFFF" fill-opacity="0.42"/>
+      <circle cx="683.13" cy="441.17" r="1.35" fill="#FFFFFF" fill-opacity="0.12"/>
+      <circle cx="595.27" cy="309.46" r="0.8" fill="#FFFFFF" fill-opacity="0.4"/>
+      <circle cx="76.44" cy="53.41" r="1.8" fill="#FFFFFF" fill-opacity="0.33"/>
+      <circle cx="844.73" cy="525.91" r="1.7" fill="#FFFFFF" fill-opacity="0.46"/>
+      <circle cx="60.75" cy="106.11" r="1.32" fill="#FFFFFF" fill-opacity="0.26"/>
+      <circle cx="500.79" cy="335.75" r="0.66" fill="#FFFFFF" fill-opacity="0.14"/>
+      <circle cx="555.1" cy="170.4" r="1.1" fill="#FFFFFF" fill-opacity="0.37"/>
+      <circle cx="496.58" cy="213.04" r="1.31" fill="#FFFFFF" fill-opacity="0.25"/>
+      <circle cx="1170.37" cy="187.02" r="1.13" fill="#FFFFFF" fill-opacity="0.21"/>
+      <circle cx="820.83" cy="199.85" r="1.27" fill="#FFFFFF" fill-opacity="0.35"/>
+      <circle cx="3.37" cy="82.35" r="0.8" fill="#FFFFFF" fill-opacity="0.41"/>
+      <circle cx="162.8" cy="514.62" r="0.83" fill="#FFFFFF" fill-opacity="0.34"/>
+      <circle cx="990.7" cy="465.53" r="1.57" fill="#FFFFFF" fill-opacity="0.15"/>
+      <circle cx="106.26" cy="468.78" r="0.86" fill="#FFFFFF" fill-opacity="0.16"/>
+      <circle cx="411.27" cy="61.18" r="1.66" fill="#FFFFFF" fill-opacity="0.34"/>
+      <circle cx="864.78" cy="364.04" r="1.51" fill="#FFFFFF" fill-opacity="0.37"/>
+      <circle cx="460.48" cy="481.26" r="0.87" fill="#FFFFFF" fill-opacity="0.19"/>
+      <circle cx="166.29" cy="393.97" r="0.61" fill="#FFFFFF" fill-opacity="0.32"/>
+      <circle cx="1159.11" cy="545.43" r="1.22" fill="#FFFFFF" fill-opacity="0.43"/>
+      <circle cx="67.25" cy="332.61" r="1.52" fill="#FFFFFF" fill-opacity="0.21"/>
+      <circle cx="1179.33" cy="87.5" r="1.65" fill="#FFFFFF" fill-opacity="0.29"/>
+      <circle cx="1112.39" cy="623.99" r="1.07" fill="#FFFFFF" fill-opacity="0.28"/>
+      <circle cx="522.82" cy="62.26" r="0.83" fill="#FFFFFF" fill-opacity="0.15"/>
+      <circle cx="106.05" cy="590.31" r="1.26" fill="#FFFFFF" fill-opacity="0.32"/>
+      <circle cx="277.86" cy="588.58" r="0.69" fill="#FFFFFF" fill-opacity="0.41"/>
+      <circle cx="325.82" cy="39.7" r="1.13" fill="#FFFFFF" fill-opacity="0.25"/>
+      <circle cx="168.16" cy="234.41" r="0.76" fill="#FFFFFF" fill-opacity="0.43"/>
+      <circle cx="694.78" cy="290.38" r="1.79" fill="#FFFFFF" fill-opacity="0.24"/>
+      <circle cx="682.97" cy="342.46" r="0.91" fill="#FFFFFF" fill-opacity="0.3"/>
+      <circle cx="1134.46" cy="190.07" r="1.17" fill="#FFFFFF" fill-opacity="0.26"/>
+      <circle cx="152.91" cy="149.32" r="1.36" fill="#FFFFFF" fill-opacity="0.13"/>
+      <circle cx="110.65" cy="466.99" r="0.79" fill="#FFFFFF" fill-opacity="0.19"/>
+      <circle cx="518.34" cy="493.24" r="1.32" fill="#FFFFFF" fill-opacity="0.33"/>
+      <circle cx="810.52" cy="238.07" r="1.51" fill="#FFFFFF" fill-opacity="0.44"/>
+      <circle cx="394.81" cy="447.6" r="0.7" fill="#FFFFFF" fill-opacity="0.17"/>
+      <circle cx="627.44" cy="429.69" r="0.72" fill="#FFFFFF" fill-opacity="0.44"/>
+      <path id="sparkle-1" fill="#FFFFFF" fill-opacity="0.5" d="M744,54 C745.44,61.56 745.44,61.56 753,63 C745.44,64.44 745.44,64.44 744,72 C742.56,64.44 742.56,64.44 735,63 C742.56,61.56 742.56,61.56 744,54 Z"/>
+      <path id="sparkle-2" fill="#FFFFFF" fill-opacity="0.5" d="M1164,559 C1165.28,565.72 1165.28,565.72 1172,567 C1165.28,568.28 1165.28,568.28 1164,575 C1162.72,568.28 1162.72,568.28 1156,567 C1162.72,565.72 1162.72,565.72 1164,559 Z"/>
+      <path id="sparkle-3" fill="#FFFFFF" fill-opacity="0.5" d="M42,43.4 C43.12,49.28 43.12,49.28 49,50.4 C43.12,51.52 43.12,51.52 42,57.4 C40.88,51.52 40.88,51.52 35,50.4 C40.88,49.28 40.88,49.28 42,43.4 Z"/>
+      <path id="sparkle-4" fill="#FFFFFF" fill-opacity="0.5" d="M720,579.9 C720.96,584.94 720.96,584.94 726,585.9 C720.96,586.86 720.96,586.86 720,591.9 C719.04,586.86 719.04,586.86 714,585.9 C719.04,584.94 719.04,584.94 720,579.9 Z"/>
+  </g>
+  <g id="design" transform="translate(0,0) scale(1)">
+  <g id="chat" inkscape:groupmode="layer" inkscape:label="Chat preview" transform="translate(64,52) rotate(-4 300 260)">
+      <g id="chat-shadow">
+        <rect x="0" y="18" width="600" height="520" rx="18" fill="#000000" fill-opacity="0.13"/>
+        <rect x="-5" y="17" width="610" height="530" rx="23" fill="#000000" fill-opacity="0.13"/>
+        <rect x="-10" y="16" width="620" height="540" rx="28" fill="#000000" fill-opacity="0.13"/>
+        <rect x="-15" y="15" width="630" height="550" rx="33" fill="#000000" fill-opacity="0.13"/>
+      </g>
+      <g id="chat-frame">
+        <rect x="0" y="0" width="600" height="520" rx="16" fill="#1E1F24" stroke="#FFFFFF" stroke-opacity="0.07" stroke-width="1.5"/>
+        <rect x="0" y="0" width="600" height="52" rx="16" fill="#18191D"/>
+        <rect x="0" y="36" width="600" height="16" fill="#18191D"/>
+        <rect x="0" y="52" width="600" height="1" fill="#FFFFFF" fill-opacity="0.06"/>
+        <text x="22" y="34" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="600" fill="#80848E" text-anchor="start">#</text>
+        <text x="42" y="33" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="17" font-weight="700" fill="#F2F3F5" text-anchor="start">general</text>
+        <circle cx="540" cy="27" r="3.5" fill="#80848E"/><circle cx="554" cy="27" r="3.5" fill="#80848E"/><circle cx="568" cy="27" r="3.5" fill="#80848E"/>
+      </g>
+      <g id="chat-message-user">
+        <circle cx="36" cy="92" r="20" fill="#F0A35E"/>
+        <text x="36" y="99" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="18" font-weight="700" fill="#FFFFFF" text-anchor="middle">M</text>
+        <text x="72" y="88" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700" fill="#F0A35E" text-anchor="start">mira</text>
+        <text x="112" y="88" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#949BA4" text-anchor="start">Today at 21:04</text>
+        <text x="72" y="111" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="400" fill="#DBDEE1" text-anchor="start">gg everyone, that raid was wild</text>
+      </g>
+      <g id="chat-message-bot">
+        <circle cx="36" cy="158" r="20" fill="#1B1542"/>
+        <g id="bot-avatar" transform="translate(15.5,137.5) scale(0.08)">
+      <g id="avatar-orbit-back-group" transform="translate(256,300) rotate(-20)"><ellipse id="avatar-orbit-back" cx="0" cy="0" rx="230" ry="58" fill="none" stroke="url(#avatar-grad)" stroke-width="18" stroke-opacity="0.55"/></g>
+      <g id="avatar-head">
+        <path id="avatar-ear-left" fill="url(#avatar-grad)" d="M130,236 C122,194 126,142 142,108 C150,90 170,86 186,96 C210,114 228,136 242,158 L206,226 Z"/>
+        <path id="avatar-ear-right" fill="url(#avatar-grad)" d="M382,236 C390,194 386,142 370,108 C362,90 342,86 326,96 C302,114 284,136 270,158 L306,226 Z"/>
+        <path id="avatar-ear-left-inner" fill="#FBD0EA" d="M154,212 C148,178 150,146 160,124 C166,112 178,110 186,118 C202,132 214,148 224,166 L196,222 Z"/>
+        <path id="avatar-ear-right-inner" fill="#FBD0EA" d="M358,212 C364,178 362,146 352,124 C346,112 334,110 326,118 C310,132 298,148 288,166 L316,222 Z"/>
+        <circle id="avatar-face" cx="256" cy="282" r="138" fill="url(#avatar-grad)"/>
+      </g>
+      <g id="avatar-features">
+        <path id="avatar-eye-left" fill="none" stroke="#0B0820" stroke-width="16" stroke-linecap="round" d="M188,276 Q210,250 232,276"/>
+        <path id="avatar-eye-right" fill="none" stroke="#0B0820" stroke-width="16" stroke-linecap="round" d="M280,276 Q302,250 324,276"/>
+        <path id="avatar-tongue" fill="#FF6F9F" d="M242,326 L270,326 A14,14 0 0 1 242,326 Z"/>
+        <path id="avatar-mouth" fill="none" stroke="#0B0820" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" d="M232,316 Q244,334 256,320 Q268,334 280,316"/>
+      </g>
+      <g id="avatar-orbit-front-group" transform="translate(256,300) rotate(-20)"><path id="avatar-orbit-front" fill="none" stroke="url(#avatar-grad)" stroke-width="18" stroke-linecap="round" d="M-230,0 A230,58 0 0 0 230,0"/></g></g>
+        <text x="72" y="154" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700" fill="#C9B6FF" text-anchor="start">LunaEcho</text>
+        <rect x="150" y="141" width="34" height="17" rx="4" fill="#7C5CFF"/>
+        <text x="167" y="153.5" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="700" fill="#FFFFFF" text-anchor="middle">BOT</text>
+        <text x="192" y="154" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#949BA4" text-anchor="start">Today at 21:04</text>
+      </g>
+      <g id="panel-level">
+        <rect x="72" y="166" width="500" height="84" rx="8" fill="#2B2D31"/>
+        <rect x="72" y="166" width="4" height="84" rx="2" fill="#FF9AD0"/>
+        <text x="92" y="192" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700" fill="#F2F3F5" text-anchor="start">Level up!</text>
+        <path fill="#FF9AD0" d="M178,179 C179.12,184.88 179.12,184.88 185,186 C179.12,187.12 179.12,187.12 178,193 C176.88,187.12 176.88,187.12 171,186 C176.88,184.88 176.88,184.88 178,179 Z"/>
+        <text x="92" y="214" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="400" fill="#DBDEE1" text-anchor="start">mira reached <tspan font-weight="700" fill="#FF9AD0">level 12</tspan></text>
+        <rect x="92" y="226" width="260" height="10" rx="5" fill="#1E1F22"/>
+        <rect x="92" y="226" width="203" height="10" rx="5" fill="url(#bar-grad)"/>
+        <text x="364" y="235" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#949BA4" text-anchor="start">2,340 / 3,000 XP</text>
+        <circle cx="530" cy="208" r="26" fill="url(#badge-grad)"/>
+        <text x="530" y="216" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="21" font-weight="800" fill="#FFFFFF" text-anchor="middle">12</text>
+      </g>
+      <g id="panel-music">
+        <rect x="72" y="262" width="500" height="104" rx="8" fill="#2B2D31"/>
+        <rect x="72" y="262" width="4" height="104" rx="2" fill="#86D0FF"/>
+        <rect x="92" y="276" width="76" height="76" rx="8" fill="url(#art-grad)"/>
+        <path fill="#FFFFFF" fill-opacity="0.85" d="M147.33,321.39 A22,22 0 1 1 124.54,294.05 A18,18 0 0 0 147.33,321.39 Z"/>
+        <path fill="#FFFFFF" fill-opacity="0.85" d="M150,288 C150.96,293.04 150.96,293.04 156,294 C150.96,294.96 150.96,294.96 150,300 C149.04,294.96 149.04,294.96 144,294 C149.04,293.04 149.04,293.04 150,288 Z"/>
+        <text x="184" y="290" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="700" fill="#86D0FF" text-anchor="start" letter-spacing="1.2">NOW PLAYING</text>
+        <text x="184" y="311" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700" fill="#F2F3F5" text-anchor="start">Midnight Drive</text>
+        <text x="184" y="330" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#949BA4" text-anchor="start">Lofi Moon · requested by mira</text>
+        <rect x="184" y="340" width="250" height="6" rx="3" fill="#1E1F22"/>
+        <rect x="184" y="340" width="138" height="6" rx="3" fill="#86D0FF"/>
+        <circle cx="322" cy="343" r="6" fill="#FFFFFF"/>
+        <text x="444" y="347" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#949BA4" text-anchor="start">1:42 / 3:10</text>
+        <circle cx="536" cy="300" r="20" fill="#3A3C43"/>
+        <rect x="529" y="291" width="5" height="18" rx="1.5" fill="#FFFFFF"/><rect x="538" y="291" width="5" height="18" rx="1.5" fill="#FFFFFF"/>
+      </g>
+      <g id="panel-automod">
+        <rect x="72" y="378" width="500" height="84" rx="8" fill="#2B2D31"/>
+        <rect x="72" y="378" width="4" height="84" rx="2" fill="#FF6B81"/>
+        <path fill="#FF6B81" d="M104,392 L118,397 V408 C118,417 112,423 104,426 C96,423 90,417 90,408 V397 Z"/>
+        <path fill="none" stroke="#2B2D31" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M98,409 L102.5,413.5 L110,404"/>
+        <text x="130" y="402" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" fill="#F2F3F5" text-anchor="start">AutoMod blocked a message</text>
+        <text x="130" y="422" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="13" font-weight="400" fill="#949BA4" text-anchor="start">spam_bot · Rule: invite links · Timed out for 10 min</text>
+        <rect x="130" y="432" width="236" height="20" rx="5" fill="#1E1F22"/>
+        <text x="140" y="446" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" fill="#6D6F78" text-anchor="start" text-decoration="line-through">free n1tro &gt;&gt; spam.link/claim</text>
+      </g>
+      <g id="chat-input">
+        <rect x="16" y="474" width="568" height="32" rx="8" fill="#2B2D31"/>
+        <text x="32" y="495" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="400" fill="#6D6F78" text-anchor="start">Message #general</text>
+      </g>
+      <g id="float-xp" transform="rotate(7 590 168)">
+        <rect x="540" y="156" width="104" height="36" rx="18" fill="#000000" fill-opacity="0.25" transform="translate(0,5)"/>
+        <rect x="540" y="152" width="104" height="36" rx="18" fill="url(#badge-grad)"/>
+        <text x="592" y="176" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="800" fill="#FFFFFF" text-anchor="middle">+120 XP</text>
+      </g>
+      <g id="float-note">
+        <circle cx="-6" cy="300" r="24" fill="#000000" fill-opacity="0.25" transform="translate(0,5)"/>
+        <circle cx="-6" cy="300" r="24" fill="#86D0FF"/>
+        <g id="float-note-glyph" fill="#13102E" transform="translate(-4,1)">
+          <ellipse cx="-13" cy="310" rx="6" ry="4.6" transform="rotate(-20 -13 310)"/>
+          <ellipse cx="5" cy="306" rx="6" ry="4.6" transform="rotate(-20 5 306)"/>
+          <rect x="-8.6" y="289" width="2.6" height="21"/>
+          <rect x="9.4" y="285" width="2.6" height="21"/>
+          <path d="M-8.6,289 L12,285 L12,290.5 L-8.6,294.5 Z"/>
+        </g>
+      </g>
+      <g id="float-blocked" transform="rotate(-6 560 384)">
+        <rect x="508" y="370" width="112" height="34" rx="17" fill="#000000" fill-opacity="0.25" transform="translate(0,5)"/>
+        <rect x="508" y="366" width="112" height="34" rx="17" fill="#FF6B81"/>
+        <text x="564" y="389" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="800" fill="#FFFFFF" text-anchor="middle">Blocked</text>
+      </g>
+  </g>
+  <g id="brand-mark" inkscape:groupmode="layer" inkscape:label="Logo" transform="translate(835,62) scale(0.45)">
+    <g id="mark-glow"><circle id="mark-glow-disc" cx="256" cy="270" r="230" fill="url(#mark-glow)"/></g>
+    <g id="mark">
+      <g id="mark-orbit-back-group" transform="translate(256,300) rotate(-20)"><ellipse id="mark-orbit-back" cx="0" cy="0" rx="230" ry="58" fill="none" stroke="url(#mark-grad)" stroke-width="18" stroke-opacity="0.55"/></g>
+      <g id="mark-head">
+        <path id="mark-ear-left" fill="url(#mark-grad)" d="M130,236 C122,194 126,142 142,108 C150,90 170,86 186,96 C210,114 228,136 242,158 L206,226 Z"/>
+        <path id="mark-ear-right" fill="url(#mark-grad)" d="M382,236 C390,194 386,142 370,108 C362,90 342,86 326,96 C302,114 284,136 270,158 L306,226 Z"/>
+        <path id="mark-ear-left-inner" fill="#FBD0EA" d="M154,212 C148,178 150,146 160,124 C166,112 178,110 186,118 C202,132 214,148 224,166 L196,222 Z"/>
+        <path id="mark-ear-right-inner" fill="#FBD0EA" d="M358,212 C364,178 362,146 352,124 C346,112 334,110 326,118 C310,132 298,148 288,166 L316,222 Z"/>
+        <circle id="mark-face" cx="256" cy="282" r="138" fill="url(#mark-grad)"/>
+      </g>
+      <g id="mark-features">
+        <path id="mark-eye-left" fill="none" stroke="#0B0820" stroke-width="16" stroke-linecap="round" d="M188,276 Q210,250 232,276"/>
+        <path id="mark-eye-right" fill="none" stroke="#0B0820" stroke-width="16" stroke-linecap="round" d="M280,276 Q302,250 324,276"/>
+        <path id="mark-tongue" fill="#FF6F9F" d="M242,326 L270,326 A14,14 0 0 1 242,326 Z"/>
+        <path id="mark-mouth" fill="none" stroke="#0B0820" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" d="M232,316 Q244,334 256,320 Q268,334 280,316"/>
+      </g>
+      <g id="mark-orbit-front-group" transform="translate(256,300) rotate(-20)"><path id="mark-orbit-front" fill="none" stroke="url(#mark-grad)" stroke-width="18" stroke-linecap="round" d="M-230,0 A230,58 0 0 0 230,0"/></g>
+    </g>
+  </g>
+  <g id="wordmark" inkscape:groupmode="layer" inkscape:label="Wordmark (outlined)" transform="translate(750.64,356) scale(0.56)">
+      <g id="wordmark-luna">
+      <path id="wordmark-luna-1-L" fill="#FFFFFF" fill-rule="nonzero" d="M24,-100 L24,-12 A12,12 0 0 1 0,-12 L0,-100 A12,12 0 0 1 24,-100 Z M12,-24 L52,-24 A12,12 0 0 1 52,0 L12,0 A12,12 0 0 1 12,-24 Z"/>
+      <path id="wordmark-luna-2-u" fill="#FFFFFF" fill-rule="nonzero" d="M102,-68 L102,-40 A12,12 0 0 1 78,-40 L78,-68 A12,12 0 0 1 102,-68 Z M158,-40 A40,40 0 0 1 78,-40 A12,12 0 0 1 102,-40 A16,16 0 0 0 134,-40 A12,12 0 0 1 158,-40 Z M158,-68 L158,-12 A12,12 0 0 1 134,-12 L134,-68 A12,12 0 0 1 158,-68 Z"/>
+      <path id="wordmark-luna-3-n" fill="#FFFFFF" fill-rule="nonzero" d="M196,-68 L196,-12 A12,12 0 0 1 172,-12 L172,-68 A12,12 0 0 1 196,-68 Z M172,-40 A40,40 0 0 1 252,-40 A12,12 0 0 1 228,-40 A16,16 0 0 0 196,-40 A12,12 0 0 1 172,-40 Z M252,-40 L252,-12 A12,12 0 0 1 228,-12 L228,-40 A12,12 0 0 1 252,-40 Z"/>
+      <path id="wordmark-luna-4-a" fill="#FFFFFF" fill-rule="nonzero" d="M266,-40 A40,40 0 1 1 346,-40 A40,40 0 1 1 266,-40 Z M290,-40 A16,16 0 1 0 322,-40 A16,16 0 1 0 290,-40 Z M346,-68 L346,-12 A12,12 0 0 1 322,-12 L322,-68 A12,12 0 0 1 346,-68 Z"/>
+      </g>
+      <g id="wordmark-echo">
+      <path id="wordmark-echo-1-E" fill="url(#word-grad)" fill-rule="nonzero" d="M390,-100 L390,-12 A12,12 0 0 1 366,-12 L366,-100 A12,12 0 0 1 390,-100 Z M378,-112 L424,-112 A12,12 0 0 1 424,-88 L378,-88 A12,12 0 0 1 378,-112 Z M378,-68 L416,-68 A12,12 0 0 1 416,-44 L378,-44 A12,12 0 0 1 378,-68 Z M378,-24 L424,-24 A12,12 0 0 1 424,0 L378,0 A12,12 0 0 1 378,-24 Z"/>
+      <path id="wordmark-echo-2-c" fill="url(#word-grad)" fill-rule="nonzero" d="M518.28,-11.72 A40,40 0 1 1 518.28,-68.28 A12,12 0 0 1 501.31,-51.31 A16,16 0 1 0 501.31,-28.69 A12,12 0 0 1 518.28,-11.72 Z"/>
+      <path id="wordmark-echo-3-h" fill="url(#word-grad)" fill-rule="nonzero" d="M562,-100 L562,-12 A12,12 0 0 1 538,-12 L538,-100 A12,12 0 0 1 562,-100 Z M538,-40 A40,40 0 0 1 618,-40 A12,12 0 0 1 594,-40 A16,16 0 0 0 562,-40 A12,12 0 0 1 538,-40 Z M618,-40 L618,-12 A12,12 0 0 1 594,-12 L594,-40 A12,12 0 0 1 618,-40 Z"/>
+      <path id="wordmark-echo-4-o" fill="url(#word-grad)" fill-rule="nonzero" d="M632,-40 A40,40 0 1 1 712,-40 A40,40 0 1 1 632,-40 Z M656,-40 A16,16 0 1 0 688,-40 A16,16 0 1 0 656,-40 Z"/>
+      </g>
+  </g>
+  <g id="tagline" inkscape:groupmode="layer" inkscape:label="Tagline (live text)">
+      <text x="950" y="408" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="21" font-weight="600" fill="#FFFFFF" text-anchor="middle">One bot. Every community tool. Your way.</text>
+  </g>
+  <g id="pills" inkscape:groupmode="layer" inkscape:label="Feature pills (live text)">
+      <g id="pill-levels">
+        <rect x="734" y="440" width="100" height="34" rx="17" fill="#FFFFFF" fill-opacity="0.06" stroke="#B9A2FF" stroke-opacity="0.35" stroke-width="1.5"/>
+        <circle cx="754" cy="457" r="5" fill="#FF9AD0"/>
+        <text x="766" y="462" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="600" fill="#E9E4FF" text-anchor="start">Levels</text>
+      </g>
+      <g id="pill-music">
+        <rect x="844" y="440" width="91" height="34" rx="17" fill="#FFFFFF" fill-opacity="0.06" stroke="#B9A2FF" stroke-opacity="0.35" stroke-width="1.5"/>
+        <circle cx="864" cy="457" r="5" fill="#86D0FF"/>
+        <text x="876" y="462" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="600" fill="#E9E4FF" text-anchor="start">Music</text>
+      </g>
+      <g id="pill-automod">
+        <rect x="945" y="440" width="109" height="34" rx="17" fill="#FFFFFF" fill-opacity="0.06" stroke="#B9A2FF" stroke-opacity="0.35" stroke-width="1.5"/>
+        <circle cx="965" cy="457" r="5" fill="#FF6B81"/>
+        <text x="977" y="462" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="600" fill="#E9E4FF" text-anchor="start">AutoMod</text>
+      </g>
+      <g id="pill-and-more">
+        <rect x="1064" y="440" width="102" height="34" rx="17" fill="#FFFFFF" fill-opacity="0" stroke="#B9A2FF" stroke-opacity="0.5" stroke-width="1.5" stroke-dasharray="4 4"/>
+        
+        <text x="1115" y="462" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="600" fill="#E9E4FF" text-anchor="middle">and more</text>
+      </g>
+  </g>
+  <g id="footer" inkscape:groupmode="layer" inkscape:label="Footer (live text)">
+      <text x="950" y="528" font-family="'Segoe UI', Inter, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="500" fill="#8C86B0" text-anchor="middle">Open source  ·  Self-hostable  ·  Web dashboard</text>
+  </g>
+  </g>
+</svg>

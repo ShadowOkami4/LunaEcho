@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512">
+  <title>LunaEcho icon (light)</title>
+  <defs>
+    <linearGradient id="mark-grad" gradientUnits="userSpaceOnUse" x1="96" y1="96" x2="432" y2="416">
+      <stop offset="0" stop-color="#E0559F"/><stop offset="0.5" stop-color="#8B6CF0"/><stop offset="1" stop-color="#3E9BE8"/>
+    </linearGradient>
+    <radialGradient id="mark-glow" gradientUnits="userSpaceOnUse" cx="240" cy="256" r="230">
+      <stop offset="0" stop-color="#8B6CF0" stop-opacity="0.38"/><stop offset="1" stop-color="#8B6CF0" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bg-grad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="512" y2="512"><stop offset="0" stop-color="#FBF8FF"/><stop offset="1" stop-color="#E4DCFF"/></linearGradient>
+  </defs>
+  <g id="background" inkscape:groupmode="layer" inkscape:label="Background">
+      <rect id="background-tile" x="0" y="0" width="512" height="512" rx="116" ry="116" fill="url(#bg-grad)"/>
+  </g>
+  <g id="mark-glow" inkscape:groupmode="layer" inkscape:label="Mark glow">
+      <circle id="mark-glow-disc" cx="240" cy="256" r="230" fill="url(#mark-glow)"/>
+  </g>
+  <g id="mark" inkscape:groupmode="layer" inkscape:label="Mark">
+      
+      <path id="mark-moon" fill="url(#mark-grad)" d="M340.79,307.75 A150,150 0 1 1 197.63,106.02 A124,124 0 1 0 340.79,307.75 Z"/>
+      <path id="mark-echo-1" fill="url(#mark-grad)" d="M359.03,112.81 A214,214 0 0 1 359.03,399.19 A18,18 0 0 1 332.28,375.11 A178,178 0 0 0 332.28,136.89 A18,18 0 0 1 359.03,112.81 Z"/>
+      <path id="mark-echo-2" fill="url(#mark-grad)" fill-opacity="0.7" d="M413.06,112.29 A257,257 0 0 1 413.06,399.71 A15,15 0 0 1 388.19,382.94 A227,227 0 0 0 388.19,129.06 A15,15 0 0 1 413.06,112.29 Z"/>
+      <path id="mark-star" fill="#1E1A3D" d="M268,184 C273.44,212.56 273.44,212.56 302,218 C273.44,223.44 273.44,223.44 268,252 C262.56,223.44 262.56,223.44 234,218 C262.56,212.56 262.56,212.56 268,184 Z"/>
+  </g>
+</svg>

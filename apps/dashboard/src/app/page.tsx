@@ -1,26 +1,134 @@
 import Image from "next/image";
 import { redirect } from "next/navigation";
+import type { CSSProperties } from "react";
 
 import { Icon, type IconName } from "@/components/icon";
+import { delay } from "@/lib/motion";
 import { getActiveSession } from "@/lib/session";
 
-const features: readonly Readonly<{ icon: IconName; text: string; title: string }>[] = [
-  {
-    icon: "dashboard",
-    text: "Switch modules on per server; only what you enable runs.",
-    title: "Eleven modules, one bot",
-  },
-  {
-    icon: "shield",
-    text: "AutoMod, cases, and logs keep your community safe.",
-    title: "Moderation built in",
-  },
-  {
-    icon: "bolt",
-    text: "Changes reach the bot within seconds, without restarts.",
-    title: "Applied right away",
-  },
+const features: readonly Readonly<{ icon: IconName; text: string; tile: string; title: string }>[] =
+  [
+    {
+      icon: "dashboard",
+      text: "Switch each module on per server. One that is off keeps its settings.",
+      tile: "tile-pink",
+      title: "Eleven modules",
+    },
+    {
+      icon: "shield",
+      text: "AutoMod profiles, warnings, cases, and logs in one place.",
+      tile: "tile-lavender",
+      title: "Safety first",
+    },
+    {
+      icon: "wavingHand",
+      text: "Design welcome cards and verification with a live preview.",
+      tile: "tile-sky",
+      title: "Warm welcomes",
+    },
+    {
+      icon: "smartDisplay",
+      text: "Custom runs LunaEcho under your own bot's name and avatar.",
+      tile: "tile-pink",
+      title: "Your own bot",
+    },
+  ];
+
+const steps = ["Sign in with Discord", "Pick a server", "Turn on modules", "Done, it's live"];
+
+/** A few rows of the module list, drawn for the preview beside the sign-in. */
+const previewModules: readonly Readonly<{
+  icon: IconName;
+  label: string;
+  on: boolean;
+  tile: string;
+}>[] = [
+  { icon: "shield", label: "Moderation", on: true, tile: "tile-pink" },
+  { icon: "wavingHand", label: "Welcome", on: true, tile: "tile-lavender" },
+  { icon: "militaryTech", label: "Levels", on: true, tile: "tile-sky" },
+  { icon: "confirmationNumber", label: "Tickets", on: false, tile: "" },
 ];
+
+/** A picture of the dashboard, not a working part of it. */
+function Preview() {
+  return (
+    <div
+      aria-hidden
+      className="relative mx-auto h-[30rem] w-full max-w-xl select-none sm:h-[34rem]"
+    >
+      <Image
+        src="/lunaecho-logo.svg"
+        alt=""
+        width={220}
+        height={220}
+        unoptimized
+        priority
+        className="float-slow absolute -top-2 right-0 w-36 drop-shadow-[0_20px_50px_rgb(185_162_255_/_0.35)] sm:w-52"
+      />
+
+      <span
+        className="rise bg-gradient glow absolute top-6 left-[38%] rotate-[4deg] rounded-full px-3.5 py-1.5 text-xs font-bold text-on-primary sm:text-sm"
+        style={delay(900)}
+      >
+        Welcome card saved ✓
+      </span>
+
+      <div
+        className="preview-card rise absolute top-20 left-0 w-[min(25rem,88%)] -rotate-3 p-4"
+        style={delay(200)}
+      >
+        <p className="mb-2 flex items-center justify-between text-sm font-semibold">
+          Modules
+          <span className="inline-flex h-6 items-center gap-1.5 rounded-full bg-success/12 px-2.5 text-xs text-success">
+            <span className="size-1.5 rounded-full bg-success shadow-[0_0_8px_var(--color-success)]" />
+            7 running
+          </span>
+        </p>
+        {previewModules.map((module) => (
+          <p
+            key={module.label}
+            className="flex items-center gap-3 border-t border-white/6 py-2 text-sm font-semibold"
+          >
+            <span
+              className={`grid size-8 place-items-center rounded-[10px] ${module.on ? `icon-tile-on ${module.tile}` : "icon-tile-off"}`}
+            >
+              <Icon name={module.icon} className="size-[18px]" />
+            </span>
+            <span className="flex-1">{module.label}</span>
+            <span className="m3-switch scale-90" data-on={module.on} />
+          </p>
+        ))}
+      </div>
+
+      <div
+        className="preview-card rise absolute top-[19rem] right-0 flex w-60 rotate-[2.5deg] items-center gap-4 p-4 sm:top-80"
+        style={delay(500)}
+      >
+        <span
+          className="ring-progress size-16 shrink-0"
+          style={{ "--value": 7 / 11 } as CSSProperties}
+        />
+        <span>
+          <span className="display text-gradient block text-5xl">7/11</span>
+          <span className="text-xs text-faint">modules on</span>
+        </span>
+      </div>
+
+      <div
+        className="preview-card rise absolute bottom-0 left-6 flex w-[min(21rem,85%)] rotate-[1.5deg] items-center gap-3 p-4"
+        style={delay(700)}
+      >
+        <span className="icon-tile-on tile-pink grid size-9 shrink-0 place-items-center rounded-[11px]">
+          <Icon name="shield" className="size-5" />
+        </span>
+        <span>
+          <span className="block text-sm font-semibold">AutoMod blocked an invite link</span>
+          <span className="text-xs text-muted">spam_bot · timed out for 10 min</span>
+        </span>
+      </div>
+    </div>
+  );
+}
 
 export default async function HomePage({
   searchParams,
@@ -32,70 +140,114 @@ export default async function HomePage({
   const { error } = await searchParams;
 
   return (
-    <section className="mx-auto grid max-w-5xl overflow-hidden rounded-m3-xxl shadow-edge bg-surface-low lg:grid-cols-2">
-      {/* Brand panel with the product page's two-colour glow behind the logo. */}
-      <div className="relative grid min-h-72 place-items-center overflow-hidden bg-surface p-10">
-        <div
-          aria-hidden
-          className="absolute inset-0 bg-[radial-gradient(circle_at_30%_25%,color-mix(in_srgb,var(--color-tertiary)_16%,transparent),transparent_40%),radial-gradient(circle_at_75%_75%,color-mix(in_srgb,var(--color-primary)_16%,transparent),transparent_45%)]"
-        />
-        <div aria-hidden className="shape-morph absolute size-72 bg-primary/10" />
-        <Image
-          src="/lunaecho-logo.png"
-          alt="LunaEcho logo"
-          width={1600}
-          height={1321}
-          priority
-          className="relative w-56"
-        />
-      </div>
-
-      <div className="flex flex-col gap-6 p-8 sm:p-10">
-        <div>
-          <p className="text-sm font-medium text-primary">LunaEcho Dashboard</p>
-          <h1 className="headline-large mt-1">Sign in to manage your servers</h1>
-          <p className="mt-2 text-muted">
-            Configure modules, moderation, and community features for every server where you have
-            the Manage Server permission.
+    <div className="flex flex-col gap-6">
+      <section className="grid items-center gap-10 pt-6 pb-4 lg:grid-cols-[1fr_1.05fr] lg:pt-14">
+        <div className="flex flex-col items-start">
+          <span className="rise inline-flex items-center gap-2 rounded-full bg-on-surface/5 py-1.5 pr-3.5 pl-1.5 text-sm font-medium text-muted shadow-edge">
+            <span className="bg-gradient rounded-full px-2 py-0.5 text-xs font-bold text-on-primary">
+              1.0
+            </span>
+            Cloud and Custom are live
+          </span>
+          <h1 className="display rise mt-6 text-[clamp(3.6rem,8.5vw,6.6rem)]" style={delay(80)}>
+            Your server,
+            <br />
+            <span className="text-gradient">under the stars.</span>
+          </h1>
+          <p className="rise mt-5 max-w-xl text-lg text-muted" style={delay(160)}>
+            One bot for moderation, welcomes, levels, tickets, music, and more. Turn on what your
+            community needs and set it up here in minutes.
           </p>
+
+          {error === "login" && (
+            <p
+              role="alert"
+              className="mt-6 flex items-center gap-3 rounded-m3-lg bg-danger-container px-4 py-3 text-sm text-on-danger-container"
+            >
+              <Icon name="error" className="size-5" />
+              The Discord login did not complete. Please try again.
+            </p>
+          )}
+
+          <div className="rise mt-8 flex flex-wrap gap-3" style={delay(240)}>
+            <a
+              href="/api/auth/login"
+              className="m3-button bg-gradient glow inline-flex h-13 items-center gap-3 px-7 font-semibold text-on-primary hover:brightness-110"
+            >
+              <Icon name="login" className="size-5" />
+              Continue with Discord
+            </a>
+            <a
+              href="https://shadowokami.com/LunaEcho"
+              className="m3-button inline-flex h-13 items-center gap-2 bg-on-surface/6 px-6 font-semibold shadow-[inset_0_0_0_1px_rgb(255_255_255_/_0.12)]"
+            >
+              What is LunaEcho?
+              <Icon name="openInNew" className="size-[18px] text-muted" />
+            </a>
+          </div>
+
+          <ul
+            className="rise mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-faint"
+            style={delay(320)}
+          >
+            <li className="flex items-center gap-2">
+              <Icon name="lock" className="size-4 text-tertiary" />
+              Never sees your password
+            </li>
+            <li className="flex items-center gap-2">
+              <Icon name="bolt" className="size-4 text-tertiary" />
+              Changes apply in seconds
+            </li>
+            <li className="flex items-center gap-2">
+              <Icon name="stars" className="size-4 text-tertiary" />
+              Open source
+            </li>
+          </ul>
         </div>
 
-        {error === "login" && (
-          <p
-            role="alert"
-            className="flex items-center gap-3 rounded-m3-lg bg-danger-container px-4 py-3 text-sm text-on-danger-container"
+        <Preview />
+      </section>
+
+      <section
+        id="features"
+        aria-label="Features"
+        className="grid scroll-mt-28 gap-3.5 sm:grid-cols-2 xl:grid-cols-4"
+      >
+        {features.map((feature, index) => (
+          <article
+            key={feature.title}
+            style={delay(400 + index * 60)}
+            className="glass m3-card rise flex flex-col gap-3 p-6"
           >
-            <Icon name="error" className="size-5" />
-            The Discord login did not complete. Please try again.
-          </p>
-        )}
+            <span
+              className={`icon-tile-on ${feature.tile} grid size-11 place-items-center rounded-[14px]`}
+            >
+              <Icon name={feature.icon} className="size-6" />
+            </span>
+            <h2 className="display mt-2 text-[1.75rem]">{feature.title}</h2>
+            <p className="text-sm text-muted">{feature.text}</p>
+          </article>
+        ))}
+      </section>
 
-        <a
-          href="/api/auth/login"
-          className="m3-button inline-flex h-12 items-center justify-center gap-3 bg-primary px-6 font-semibold text-on-primary hover:bg-primary-strong"
-        >
-          <Icon name="login" className="size-5" />
-          Continue with Discord
-        </a>
-
-        <ul className="flex flex-col gap-4 border-t border-outline/60 pt-6">
-          {features.map((feature) => (
-            <li key={feature.title} className="flex gap-4">
-              <span className="shape-cookie9 icon-tile grid size-10 shrink-0 place-items-center">
-                <Icon name={feature.icon} className="size-5" />
+      <section
+        aria-label="How it works"
+        className="glass m3-card flex flex-wrap items-center justify-between gap-5 px-7 py-5"
+      >
+        <ol className="flex flex-wrap gap-x-8 gap-y-3">
+          {steps.map((step, index) => (
+            <li key={step} className="flex items-center gap-2.5 text-sm font-semibold text-muted">
+              <span className="bg-gradient grid size-7 place-items-center rounded-full text-xs font-bold text-on-primary">
+                {index + 1}
               </span>
-              <div>
-                <p className="title-medium">{feature.title}</p>
-                <p className="text-sm text-muted">{feature.text}</p>
-              </div>
+              {step}
             </li>
           ))}
-        </ul>
-
+        </ol>
         <p className="text-xs text-faint">
-          LunaEcho reads your username, avatar, and server list. It never sees your password.
+          LunaEcho reads only your username, avatar, and server list.
         </p>
-      </div>
-    </section>
+      </section>
+    </div>
   );
 }

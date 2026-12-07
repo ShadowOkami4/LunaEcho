@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="1216" height="400" viewBox="0 0 1216 400">
+  <title>LunaEcho logo (light)</title>
+  <defs>
+    <linearGradient id="mark-grad" gradientUnits="userSpaceOnUse" x1="96" y1="96" x2="432" y2="416">
+      <stop offset="0" stop-color="#E0559F"/><stop offset="0.5" stop-color="#8B6CF0"/><stop offset="1" stop-color="#3E9BE8"/>
+    </linearGradient>
+    <radialGradient id="mark-glow" gradientUnits="userSpaceOnUse" cx="240" cy="256" r="230">
+      <stop offset="0" stop-color="#8B6CF0" stop-opacity="0.38"/><stop offset="1" stop-color="#8B6CF0" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="word-grad" gradientUnits="userSpaceOnUse" x1="366" y1="-112" x2="712" y2="0">
+      <stop offset="0" stop-color="#E0559F"/><stop offset="0.5" stop-color="#8B6CF0"/><stop offset="1" stop-color="#3E9BE8"/>
+    </linearGradient>
+  </defs>
+  <g id="background" inkscape:groupmode="layer" inkscape:label="Background">
+      <rect id="background-fill" x="0" y="0" width="1216" height="400" fill="#F4F1FF"/>
+  </g>
+  <g id="logo-mark" inkscape:groupmode="layer" inkscape:label="Mark" transform="translate(24,10) scale(0.74)">
+    <g id="mark-glow"><circle id="mark-glow-disc" cx="256" cy="270" r="230" fill="url(#mark-glow)"/></g>
+    <g id="mark">
+      <g id="mark-orbit-back-group" transform="translate(256,300) rotate(-20)"><ellipse id="mark-orbit-back" cx="0" cy="0" rx="230" ry="58" fill="none" stroke="url(#mark-grad)" stroke-width="18" stroke-opacity="0.55"/></g>
+      <g id="mark-head">
+        <path id="mark-ear-left" fill="url(#mark-grad)" d="M130,236 C122,194 126,142 142,108 C150,90 170,86 186,96 C210,114 228,136 242,158 L206,226 Z"/>
+        <path id="mark-ear-right" fill="url(#mark-grad)" d="M382,236 C390,194 386,142 370,108 C362,90 342,86 326,96 C302,114 284,136 270,158 L306,226 Z"/>
+        <path id="mark-ear-left-inner" fill="#FBD0EA" d="M154,212 C148,178 150,146 160,124 C166,112 178,110 186,118 C202,132 214,148 224,166 L196,222 Z"/>
+        <path id="mark-ear-right-inner" fill="#FBD0EA" d="M358,212 C364,178 362,146 352,124 C346,112 334,110 326,118 C310,132 298,148 288,166 L316,222 Z"/>
+        <circle id="mark-face" cx="256" cy="282" r="138" fill="url(#mark-grad)"/>
+      </g>
+      <g id="mark-features">
+        <path id="mark-eye-left" fill="none" stroke="#1E1A3D" stroke-width="16" stroke-linecap="round" d="M188,276 Q210,250 232,276"/>
+        <path id="mark-eye-right" fill="none" stroke="#1E1A3D" stroke-width="16" stroke-linecap="round" d="M280,276 Q302,250 324,276"/>
+        <path id="mark-tongue" fill="#FF6F9F" d="M242,326 L270,326 A14,14 0 0 1 242,326 Z"/>
+        <path id="mark-mouth" fill="none" stroke="#1E1A3D" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" d="M232,316 Q244,334 256,320 Q268,334 280,316"/>
+      </g>
+      <g id="mark-orbit-front-group" transform="translate(256,300) rotate(-20)"><path id="mark-orbit-front" fill="none" stroke="url(#mark-grad)" stroke-width="18" stroke-linecap="round" d="M-230,0 A230,58 0 0 0 230,0"/></g>
+    </g>
+  </g>
+  <g id="wordmark" inkscape:groupmode="layer" inkscape:label="Wordmark (outlined)" transform="translate(440,260)">
+      <g id="wordmark-luna">
+      <path id="wordmark-luna-1-L" fill="#1E1A3D" fill-rule="nonzero" d="M24,-100 L24,-12 A12,12 0 0 1 0,-12 L0,-100 A12,12 0 0 1 24,-100 Z M12,-24 L52,-24 A12,12 0 0 1 52,0 L12,0 A12,12 0 0 1 12,-24 Z"/>
+      <path id="wordmark-luna-2-u" fill="#1E1A3D" fill-rule="nonzero" d="M102,-68 L102,-40 A12,12 0 0 1 78,-40 L78,-68 A12,12 0 0 1 102,-68 Z M158,-40 A40,40 0 0 1 78,-40 A12,12 0 0 1 102,-40 A16,16 0 0 0 134,-40 A12,12 0 0 1 158,-40 Z M158,-68 L158,-12 A12,12 0 0 1 134,-12 L134,-68 A12,12 0 0 1 158,-68 Z"/>
+      <path id="wordmark-luna-3-n" fill="#1E1A3D" fill-rule="nonzero" d="M196,-68 L196,-12 A12,12 0 0 1 172,-12 L172,-68 A12,12 0 0 1 196,-68 Z M172,-40 A40,40 0 0 1 252,-40 A12,12 0 0 1 228,-40 A16,16 0 0 0 196,-40 A12,12 0 0 1 172,-40 Z M252,-40 L252,-12 A12,12 0 0 1 228,-12 L228,-40 A12,12 0 0 1 252,-40 Z"/>
+      <path id="wordmark-luna-4-a" fill="#1E1A3D" fill-rule="nonzero" d="M266,-40 A40,40 0 1 1 346,-40 A40,40 0 1 1 266,-40 Z M290,-40 A16,16 0 1 0 322,-40 A16,16 0 1 0 290,-40 Z M346,-68 L346,-12 A12,12 0 0 1 322,-12 L322,-68 A12,12 0 0 1 346,-68 Z"/>
+      </g>
+      <g id="wordmark-echo">
+      <path id="wordmark-echo-1-E" fill="url(#word-grad)" fill-rule="nonzero" d="M390,-100 L390,-12 A12,12 0 0 1 366,-12 L366,-100 A12,12 0 0 1 390,-100 Z M378,-112 L424,-112 A12,12 0 0 1 424,-88 L378,-88 A12,12 0 0 1 378,-112 Z M378,-68 L416,-68 A12,12 0 0 1 416,-44 L378,-44 A12,12 0 0 1 378,-68 Z M378,-24 L424,-24 A12,12 0 0 1 424,0 L378,0 A12,12 0 0 1 378,-24 Z"/>
+      <path id="wordmark-echo-2-c" fill="url(#word-grad)" fill-rule="nonzero" d="M518.28,-11.72 A40,40 0 1 1 518.28,-68.28 A12,12 0 0 1 501.31,-51.31 A16,16 0 1 0 501.31,-28.69 A12,12 0 0 1 518.28,-11.72 Z"/>
+      <path id="wordmark-echo-3-h" fill="url(#word-grad)" fill-rule="nonzero" d="M562,-100 L562,-12 A12,12 0 0 1 538,-12 L538,-100 A12,12 0 0 1 562,-100 Z M538,-40 A40,40 0 0 1 618,-40 A12,12 0 0 1 594,-40 A16,16 0 0 0 562,-40 A12,12 0 0 1 538,-40 Z M618,-40 L618,-12 A12,12 0 0 1 594,-12 L594,-40 A12,12 0 0 1 618,-40 Z"/>
+      <path id="wordmark-echo-4-o" fill="url(#word-grad)" fill-rule="nonzero" d="M632,-40 A40,40 0 1 1 712,-40 A40,40 0 1 1 632,-40 Z M656,-40 A16,16 0 1 0 688,-40 A16,16 0 1 0 656,-40 Z"/>
+      </g>
+  </g>
+</svg>

@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>LunaEcho Dashboard: redesign concept</title>
+<style>
+@font-face { font-family: "Roboto Flex"; src: url("../../apps/dashboard/public/fonts/roboto-flex-latin.woff2") format("woff2"); font-weight: 100 1000; font-stretch: 25% 151%; }
+:root {
+  --pink: #ff9ad0; --lavender: #b9a2ff; --sky: #86d0ff;
+  --grad: linear-gradient(135deg, var(--pink), var(--lavender) 50%, var(--sky));
+  --bg: #07061a; --card: #131129; --card-2: #1a1736; --line: rgb(255 255 255 / .07);
+  --ink: #efeaff; --soft: #c9c2e6; --muted: #8f88b3; --navy: #1a1238;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #000; color: var(--ink); font: 15px/1.5 "Roboto Flex", "Segoe UI", system-ui, sans-serif; }
+svg.ico { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.display { font-stretch: 62%; font-weight: 800; letter-spacing: -.01em; line-height: .95; }
+.gtext { color: transparent; background: var(--grad); -webkit-background-clip: text; background-clip: text; }
+.label { font-size: .72rem; font-weight: 650; letter-spacing: .09em; text-transform: uppercase; }
+
+/* One screen = one browser window at 1440 wide. */
+.screen { position: relative; width: 1440px; min-height: 900px; overflow: hidden; isolation: isolate; background: linear-gradient(180deg, #0d0b22, #07061a 55%, #05040f); }
+.screen + .screen { margin-top: 40px; }
+.sky, .sky::before, .sky::after { position: absolute; inset: 0; z-index: -1; pointer-events: none; content: ""; }
+.sky { background:
+  radial-gradient(40% 50% at 85% 0%, rgb(255 154 208 / .16), transparent 70%),
+  radial-gradient(45% 55% at 0% 45%, rgb(185 162 255 / .12), transparent 70%),
+  radial-gradient(40% 45% at 90% 100%, rgb(134 208 255 / .1), transparent 70%); }
+.sky::before { opacity: .09; background: var(--grad); -webkit-mask: linear-gradient(#000 1px, transparent 1px) 0 0 / 72px 72px, linear-gradient(90deg, #000 1px, transparent 1px) 0 0 / 72px 72px; mask: linear-gradient(#000 1px, transparent 1px) 0 0 / 72px 72px, linear-gradient(90deg, #000 1px, transparent 1px) 0 0 / 72px 72px; }
+.sky::after { background-image:
+  radial-gradient(1.2px 1.2px at 12% 18%, #fff, transparent), radial-gradient(1px 1px at 33% 72%, #ffd6ee, transparent),
+  radial-gradient(1.4px 1.4px at 58% 12%, #fff, transparent), radial-gradient(1px 1px at 77% 44%, #d6e9ff, transparent),
+  radial-gradient(1.2px 1.2px at 91% 81%, #fff, transparent), radial-gradient(1px 1px at 46% 39%, #fff, transparent),
+  radial-gradient(1px 1px at 6% 88%, #d6e9ff, transparent), radial-gradient(1.3px 1.3px at 67% 92%, #ffd6ee, transparent),
+  radial-gradient(1px 1px at 24% 46%, #fff, transparent), radial-gradient(1px 1px at 84% 22%, #fff, transparent);
+  background-size: 520px 520px; opacity: .8; }
+
+.btn { display: inline-flex; height: 48px; padding: 0 24px; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: 999px; font: 650 .95rem "Roboto Flex", sans-serif; color: var(--navy); background: var(--grad); box-shadow: 0 10px 30px -10px rgb(255 154 208 / .6); }
+.btn.ghost { color: var(--ink); background: rgb(255 255 255 / .06); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12); }
+.btn.sm { height: 38px; padding: 0 16px; font-size: .85rem; }
+.chip { display: inline-flex; height: 26px; padding: 0 10px; align-items: center; gap: 6px; border-radius: 999px; font-size: .75rem; font-weight: 600; background: rgb(255 255 255 / .06); color: var(--soft); }
+.chip i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; }
+.chip.ok { color: #8fe3b0; background: rgb(143 227 176 / .1); }
+.chip.lav { color: var(--lavender); background: rgb(185 162 255 / .12); }
+.chip.pink { color: var(--pink); background: rgb(255 154 208 / .12); }
+.glass { border: 1.5px solid transparent; border-radius: 28px; background: linear-gradient(var(--card), var(--card)) padding-box, linear-gradient(150deg, rgb(185 162 255 / .3), rgb(255 255 255 / .05) 40%, rgb(255 255 255 / .04) 70%, rgb(255 154 208 / .22)) border-box; }
+.edge { border: 1.5px solid transparent; background: linear-gradient(var(--card-2), var(--card-2)) padding-box, var(--grad) border-box; }
+.switch { position: relative; width: 44px; height: 26px; flex: none; border-radius: 999px; background: rgb(255 255 255 / .12); }
+.switch::after { position: absolute; top: 5px; left: 5px; width: 16px; height: 16px; border-radius: 50%; content: ""; background: var(--muted); }
+.switch.on { background: var(--grad); box-shadow: 0 0 14px -2px rgb(185 162 255 / .7); }
+.switch.on::after { left: 23px; width: 18px; height: 18px; top: 4px; background: #fff; }
+.tile { display: grid; width: 42px; height: 42px; flex: none; place-items: center; border-radius: 14px; color: var(--c, var(--lavender)); background: color-mix(in srgb, var(--c, var(--lavender)) 14%, transparent); }
+.tile.off { color: var(--muted); background: rgb(255 255 255 / .05); }
+
+/* ─── Top bar (start page) ─── */
+.topbar { display: flex; margin: 18px auto 0; width: 1280px; height: 64px; padding: 0 10px 0 12px; align-items: center; justify-content: space-between; border-radius: 999px; background: rgb(13 11 34 / .6); box-shadow: inset 0 0 0 1px var(--line); backdrop-filter: blur(14px); }
+.brand { display: flex; align-items: center; gap: 12px; font-size: 1.5rem; }
+.brand img { width: 42px; height: 42px; }
+.brand small { padding: 2px 10px; border-radius: 999px; font-size: .72rem; font-weight: 600; letter-spacing: 0; color: var(--muted); background: rgb(255 255 255 / .06); font-stretch: 100%; }
+.nav { display: flex; gap: 4px; font-size: .9rem; font-weight: 550; color: var(--soft); }
+.nav a { padding: 8px 14px; border-radius: 999px; }
+
+/* ─── 1. Start page ─── */
+.hero { display: grid; width: 1280px; margin: 0 auto; padding: 70px 0 40px; grid-template-columns: 1fr 1.05fr; align-items: center; gap: 40px; }
+.kicker { display: inline-flex; padding: 6px 14px 6px 8px; align-items: center; gap: 8px; border-radius: 999px; color: var(--soft); background: rgb(255 255 255 / .05); box-shadow: inset 0 0 0 1px var(--line); font-size: .82rem; font-weight: 550; }
+.kicker b { padding: 2px 8px; border-radius: 999px; color: var(--navy); background: var(--grad); font-size: .7rem; }
+.hero h1 { margin: 22px 0 18px; font-size: 6.4rem; }
+.hero p.lead { max-width: 520px; margin: 0 0 30px; color: var(--soft); font-size: 1.12rem; }
+.hero .actions { display: flex; gap: 12px; }
+.trust { display: flex; margin-top: 30px; gap: 22px; color: var(--muted); font-size: .82rem; }
+.trust span { display: inline-flex; align-items: center; gap: 7px; }
+.trust svg { width: 16px; height: 16px; color: var(--lavender); }
+
+/* The floating preview of the dashboard itself. */
+.stage { position: relative; height: 560px; }
+.stage .cat { position: absolute; top: -10px; right: 0; width: 220px; filter: drop-shadow(0 20px 50px rgb(185 162 255 / .35)); }
+.mini { position: absolute; padding: 18px; border-radius: 24px; background: rgb(19 17 41 / .88); box-shadow: inset 0 0 0 1px rgb(185 162 255 / .2), 0 30px 70px -30px #000; backdrop-filter: blur(10px); }
+.mini-mods { top: 90px; left: 0; width: 400px; rotate: -3deg; }
+.mini-mods h4 { margin: 0 0 12px; font-size: .9rem; display: flex; justify-content: space-between; align-items: center; }
+.mini-row { display: flex; padding: 9px 0; align-items: center; gap: 12px; border-top: 1px solid var(--line); font-size: .88rem; font-weight: 600; }
+.mini-row span.d { flex: 1; }
+.mini-row .tile { width: 34px; height: 34px; border-radius: 11px; }
+.mini-row .tile svg { width: 17px; height: 17px; }
+.mini-stat { top: 345px; right: 0; width: 270px; rotate: 2.5deg; }
+.mini-stat .big { font-size: 3.2rem; }
+.ring { position: relative; width: 74px; height: 74px; border-radius: 50%; background: conic-gradient(var(--pink), var(--lavender), var(--sky) 255deg, rgb(255 255 255 / .08) 0); }
+.ring::after { position: absolute; inset: 8px; border-radius: 50%; content: ""; background: #151230; }
+.mini-case { bottom: 0; left: 40px; width: 330px; rotate: 1.5deg; }
+.mini-case p { margin: 0; font-size: .84rem; color: var(--soft); }
+.toast { position: absolute; top: 40px; left: 300px; padding: 8px 14px; border-radius: 999px; font-size: .82rem; font-weight: 650; color: var(--navy); background: var(--grad); rotate: 4deg; box-shadow: 0 10px 30px -8px rgb(255 154 208 / .6); }
+
+.features { display: grid; width: 1280px; margin: 10px auto 0; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.feature { padding: 22px; }
+.feature h3 { margin: 16px 0 6px; font-size: 1.5rem; }
+.feature p { margin: 0; color: var(--soft); font-size: .88rem; }
+.feature:nth-child(1) { --c: var(--pink); } .feature:nth-child(2) { --c: var(--lavender); } .feature:nth-child(3) { --c: var(--sky); } .feature:nth-child(4) { --c: var(--pink); }
+.steps { display: flex; width: 1280px; margin: 26px auto 60px; padding: 22px 28px; align-items: center; justify-content: space-between; gap: 20px; }
+.steps ol { display: flex; margin: 0; padding: 0; gap: 34px; list-style: none; color: var(--soft); font-size: .9rem; font-weight: 600; }
+.steps li { display: flex; align-items: center; gap: 10px; }
+.steps li b { display: grid; width: 28px; height: 28px; place-items: center; border-radius: 50%; color: var(--navy); background: var(--grad); font-size: .78rem; }
+
+/* ─── App shell: sidebar + content ─── */
+.shell { display: grid; min-height: 900px; grid-template-columns: 272px 1fr; }
+.side { display: flex; padding: 18px 14px; flex-direction: column; gap: 6px; background: rgb(8 7 22 / .65); box-shadow: inset -1px 0 0 var(--line); backdrop-filter: blur(16px); }
+.side .brand { padding: 4px 8px 14px; font-size: 1.35rem; }
+.side .brand img { width: 36px; height: 36px; }
+.guild { display: flex; margin-bottom: 10px; padding: 10px; align-items: center; gap: 12px; border-radius: 18px; background: rgb(255 255 255 / .04); box-shadow: inset 0 0 0 1px var(--line); }
+.gicon { display: grid; width: 40px; height: 40px; flex: none; place-items: center; border-radius: 14px; color: var(--navy); background: var(--grad); font-weight: 800; }
+.guild div { flex: 1; min-width: 0; }
+.guild strong { display: block; font-size: .92rem; }
+.guild small { color: var(--muted); font-size: .76rem; }
+.side h5 { margin: 14px 10px 4px; color: var(--muted); }
+.item { position: relative; display: flex; height: 40px; padding: 0 12px; align-items: center; gap: 12px; border-radius: 12px; color: var(--soft); font-size: .9rem; font-weight: 550; }
+.item svg.ico { width: 18px; height: 18px; }
+.item .dot { width: 7px; height: 7px; margin-left: auto; border-radius: 50%; background: #8fe3b0; box-shadow: 0 0 8px #8fe3b0; }
+.item .dot.off { background: rgb(255 255 255 / .18); box-shadow: none; }
+.item.on { color: var(--ink); background: linear-gradient(90deg, rgb(255 154 208 / .16), rgb(185 162 255 / .06)); }
+.item.on::before { position: absolute; left: -14px; top: 9px; bottom: 9px; width: 3px; border-radius: 0 3px 3px 0; content: ""; background: var(--grad); }
+.side .foot { display: flex; margin-top: auto; padding: 10px; align-items: center; gap: 10px; border-radius: 16px; background: rgb(255 255 255 / .04); font-size: .86rem; font-weight: 600; }
+.ava { width: 32px; height: 32px; border-radius: 50%; background: linear-gradient(135deg, #ffb37b, #ff7ab8); }
+.main { padding: 22px 36px 40px; }
+.crumbs { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: .86rem; }
+.crumbs b { color: var(--ink); }
+.search { display: flex; width: 300px; height: 40px; padding: 0 14px; align-items: center; gap: 10px; border-radius: 999px; color: var(--muted); background: rgb(255 255 255 / .05); box-shadow: inset 0 0 0 1px var(--line); font-size: .86rem; }
+.search kbd { margin-left: auto; padding: 1px 7px; border-radius: 6px; background: rgb(255 255 255 / .08); font: 600 .72rem "Roboto Flex"; }
+
+/* ─── 2. Server picker ─── */
+.picker { width: 1280px; margin: 0 auto; padding: 50px 0 60px; }
+.picker-head { display: flex; align-items: end; justify-content: space-between; gap: 30px; margin-bottom: 30px; }
+.picker-head h1 { margin: 8px 0 0; font-size: 4.6rem; }
+.picker-head p { margin: 10px 0 0; color: var(--soft); }
+.tabs { display: inline-flex; padding: 4px; gap: 4px; border-radius: 999px; background: rgb(255 255 255 / .05); box-shadow: inset 0 0 0 1px var(--line); }
+.tabs span { padding: 8px 16px; border-radius: 999px; font-size: .86rem; font-weight: 600; color: var(--muted); }
+.tabs span.on { color: var(--navy); background: var(--grad); }
+.servers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.server { position: relative; overflow: hidden; padding: 0 0 18px; }
+.banner { height: 96px; background: var(--b); }
+.server .gicon { position: relative; width: 64px; height: 64px; margin: -32px 0 0 20px; border-radius: 22px; font-size: 1.3rem; box-shadow: 0 0 0 5px var(--card); background: var(--g, var(--grad)); }
+.server h3 { margin: 12px 20px 2px; font-size: 1.15rem; font-stretch: 100%; font-weight: 700; }
+.server .meta { display: flex; margin: 0 20px; align-items: center; justify-content: space-between; color: var(--muted); font-size: .82rem; }
+.server .bar { display: flex; margin: 16px 20px 0; align-items: center; justify-content: space-between; }
+.server .mods { display: flex; gap: 5px; }
+.server .mods i { width: 22px; height: 6px; border-radius: 3px; background: rgb(255 255 255 / .1); }
+.server .mods i.on { background: var(--grad); }
+.server.dim .banner { filter: grayscale(.7) brightness(.6); }
+.server.dim { opacity: .82; }
+.add { display: grid; place-items: center; align-content: center; gap: 10px; min-height: 238px; border: 1.5px dashed rgb(185 162 255 / .3); border-radius: 28px; color: var(--soft); text-align: center; font-size: .9rem; background: rgb(10 8 29 / .35); }
+.add .tile { width: 54px; height: 54px; border-radius: 50%; }
+
+/* ─── 3. Server overview ─── */
+.ov-head { display: grid; margin-top: 22px; padding: 26px 28px; grid-template-columns: auto 1fr auto; align-items: center; gap: 22px; position: relative; overflow: hidden; }
+.ov-head .gicon { width: 76px; height: 76px; border-radius: 26px; font-size: 1.6rem; }
+.ov-head h1 { margin: 0; font-size: 3.2rem; }
+.ov-head .chips { display: flex; margin-top: 8px; gap: 8px; }
+.ov-head::after { position: absolute; right: 180px; bottom: -150px; width: 380px; height: 200px; border: 2px solid rgb(185 162 255 / .25); border-radius: 50%; content: ""; rotate: -14deg; }
+.stats { display: grid; margin-top: 16px; grid-template-columns: 1.2fr 1fr 1fr 1fr; gap: 14px; }
+.stat { display: flex; padding: 20px 22px; align-items: center; gap: 18px; }
+.stat .n { font-size: 2.6rem; }
+.stat small { display: block; color: var(--muted); font-size: .8rem; }
+.grid2 { display: grid; margin-top: 16px; grid-template-columns: 1.55fr 1fr; gap: 16px; }
+.panel { padding: 22px 24px; }
+.panel h2 { display: flex; margin: 0 0 6px; align-items: center; justify-content: space-between; font-size: 1.7rem; }
+.modgrid { display: grid; margin-top: 12px; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.mod { display: flex; padding: 14px; align-items: center; gap: 12px; border-radius: 18px; background: rgb(255 255 255 / .03); box-shadow: inset 0 0 0 1px var(--line); }
+.mod div { flex: 1; min-width: 0; }
+.mod strong { display: block; font-size: .9rem; }
+.mod small { display: block; overflow: hidden; color: var(--muted); font-size: .76rem; white-space: nowrap; text-overflow: ellipsis; }
+.mod.locked { opacity: .55; }
+.feed { margin: 12px 0 0; padding: 0; list-style: none; }
+.feed li { display: flex; padding: 11px 0; gap: 12px; border-top: 1px solid var(--line); font-size: .86rem; color: var(--soft); }
+.feed li:first-child { border-top: 0; }
+.feed .tile { width: 32px; height: 32px; border-radius: 10px; }
+.feed .tile svg { width: 16px; height: 16px; }
+.feed b { color: var(--ink); }
+.feed time { display: block; color: var(--muted); font-size: .74rem; }
+.setup { margin-top: 16px; padding: 18px; border-radius: 20px; background: linear-gradient(135deg, rgb(255 154 208 / .12), rgb(134 208 255 / .08)); box-shadow: inset 0 0 0 1px rgb(185 162 255 / .2); }
+.progress { height: 8px; margin: 10px 0 12px; border-radius: 4px; background: rgb(255 255 255 / .08); }
+.progress i { display: block; width: 64%; height: 100%; border-radius: 4px; background: var(--grad); }
+
+.caption { width: 1440px; padding: 18px 0 0; color: #888; font: 600 13px "Segoe UI", sans-serif; text-align: center; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="shield" viewBox="0 0 24 24"><path d="M12 3 19 6v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="wave" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-3.4 2.7-6 6-6s6 2.6 6 6M19 8v6M16 11h6"/></symbol>
+  <symbol id="tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8L3 12Z"/><circle cx="7.5" cy="7.5" r="1.5"/></symbol>
+  <symbol id="ticket" viewBox="0 0 24 24"><path d="M4 6h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4V6Z"/><path d="M10 6v2M10 11v2M10 16v2"/></symbol>
+  <symbol id="levels" viewBox="0 0 24 24"><path d="M5 19v-5M12 19V9M19 19V4"/></symbol>
+  <symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+  <symbol id="log" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6V3Z"/><path d="M9 11h7M9 15h7M9 7h3"/></symbol>
+  <symbol id="music" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></symbol>
+  <symbol id="bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></symbol>
+  <symbol id="bell" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4l2-2Z"/><path d="M10 20a2 2 0 0 0 4 0"/></symbol>
+  <symbol id="tool" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4 2.5-2.5Z"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></symbol>
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></symbol>
+  <symbol id="discord" viewBox="0 0 24 24"><path d="M8 7c-2 .5-3 1-4 2-1.5 3-2 6-1.5 9 1.5 1 3 1.5 4.5 2l1-2M16 7c2 .5 3 1 4 2 1.5 3 2 6 1.5 9-1.5 1-3 1.5-4.5 2l-1-2M7 16c3 1.5 7 1.5 10 0"/><circle cx="9" cy="12.5" r="1"/><circle cx="15" cy="12.5" r="1"/></symbol>
+  <symbol id="spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/></symbol>
+  <symbol id="out" viewBox="0 0 24 24"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></symbol>
+  <symbol id="chev" viewBox="0 0 24 24"><path d="m8 10 4 4 4-4"/></symbol>
+  <symbol id="badge" viewBox="0 0 24 24"><circle cx="12" cy="9" r="4"/><path d="M5 21c.8-3.5 3.6-6 7-6s6.2 2.5 7 6"/></symbol>
+</svg>
+
+<!-- ════════ 1. START PAGE (signed out) ════════ -->
+<div class="screen" id="start">
+  <div class="sky"></div>
+  <header class="topbar">
+    <span class="brand display"><img src="../lunaecho-logo-dark.svg" alt=""><span>Luna<span class="gtext">Echo</span></span> <small>Dashboard</small></span>
+    <nav class="nav"><a>Features</a><a>Plans</a><a>Docs</a><a>Support</a></nav>
+    <span class="btn sm"><svg class="ico"><use href="#discord"/></svg>Sign in</span>
+  </header>
+
+  <section class="hero">
+    <div>
+      <span class="kicker"><b>1.0</b> Cloud and Custom are live</span>
+      <h1 class="display">Your server,<br><span class="gtext">under the stars.</span></h1>
+      <p class="lead">One bot for moderation, welcomes, levels, tickets, music and more. Turn on what your community needs and set it up here in minutes.</p>
+      <div class="actions">
+        <span class="btn"><svg class="ico"><use href="#discord"/></svg>Continue with Discord</span>
+        <span class="btn ghost">Add LunaEcho to a server</span>
+      </div>
+      <div class="trust">
+        <span><svg class="ico"><use href="#lock"/></svg>Never sees your password</span>
+        <span><svg class="ico"><use href="#bolt"/></svg>Changes apply in seconds</span>
+        <span><svg class="ico"><use href="#spark"/></svg>Open source</span>
+      </div>
+    </div>
+
+    <div class="stage">
+      <img class="cat" src="../lunaecho-logo-dark.svg" alt="">
+      <span class="toast">Welcome card saved ✓</span>
+      <div class="mini mini-mods">
+        <h4>Modules <span class="chip ok"><i></i>7 running</span></h4>
+        <div class="mini-row"><span class="tile" style="--c:var(--pink)"><svg class="ico"><use href="#shield"/></svg></span><span class="d">Moderation</span><span class="switch on"></span></div>
+        <div class="mini-row"><span class="tile" style="--c:var(--lavender)"><svg class="ico"><use href="#wave"/></svg></span><span class="d">Welcome</span><span class="switch on"></span></div>
+        <div class="mini-row"><span class="tile" style="--c:var(--sky)"><svg class="ico"><use href="#levels"/></svg></span><span class="d">Levels</span><span class="switch on"></span></div>
+        <div class="mini-row"><span class="tile off"><svg class="ico"><use href="#music"/></svg></span><span class="d">Music</span><span class="switch"></span></div>
+      </div>
+      <div class="mini mini-stat">
+        <div style="display:flex;align-items:center;gap:16px"><div class="ring"></div><div><span class="display big gtext">7/11</span><div style="color:var(--muted);font-size:.8rem">modules on</div></div></div>
+      </div>
+      <div class="mini mini-case">
+        <div style="display:flex;gap:12px;align-items:center"><span class="tile" style="--c:var(--pink)"><svg class="ico"><use href="#shield"/></svg></span><div><strong style="font-size:.9rem">AutoMod blocked an invite link</strong><p>spam_bot · timed out for 10 min</p></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="features">
+    <article class="feature glass"><span class="tile"><svg class="ico"><use href="#grid"/></svg></span><h3 class="display">Eleven modules</h3><p>Switch each one on per server. Off keeps its settings.</p></article>
+    <article class="feature glass"><span class="tile"><svg class="ico"><use href="#shield"/></svg></span><h3 class="display">Safety first</h3><p>AutoMod profiles, cases and logs in one place.</p></article>
+    <article class="feature glass"><span class="tile"><svg class="ico"><use href="#wave"/></svg></span><h3 class="display">Warm welcomes</h3><p>Design picture cards and verification with a live preview.</p></article>
+    <article class="feature glass"><span class="tile"><svg class="ico"><use href="#badge"/></svg></span><h3 class="display">Your own bot</h3><p>Custom runs LunaEcho under your bot's name and avatar.</p></article>
+  </section>
+  <div class="steps glass">
+    <ol><li><b>1</b>Sign in with Discord</li><li><b>2</b>Pick a server</li><li><b>3</b>Turn on modules</li><li><b>4</b>Done, it's live</li></ol>
+    <span style="color:var(--muted);font-size:.84rem">Reads only your name, avatar and server list.</span>
+  </div>
+</div>
+<div class="caption">1 · Start page (signed out)</div>
+
+<!-- ════════ 2. SERVER PICKER ════════ -->
+<div class="screen" id="servers">
+  <div class="sky"></div>
+  <header class="topbar">
+    <span class="brand display"><img src="../lunaecho-logo-dark.svg" alt=""><span>Luna<span class="gtext">Echo</span></span> <small>Dashboard</small></span>
+    <nav class="nav"><a style="color:var(--ink);background:rgb(255 255 255 / .07)">Servers</a><a>Custom bots</a><a>Docs</a></nav>
+    <span style="display:flex;align-items:center;gap:10px;font-weight:600;font-size:.9rem"><span class="ava"></span>mira<svg class="ico" style="color:var(--muted);margin-left:6px"><use href="#out"/></svg></span>
+  </header>
+  <section class="picker">
+    <div class="picker-head">
+      <div><span class="label" style="color:var(--lavender)">Good evening, mira</span><h1 class="display">Pick a <span class="gtext">server.</span></h1><p>LunaEcho runs in 3 of your 5 servers.</p></div>
+      <div style="display:flex;gap:12px;align-items:center"><span class="search" style="width:260px"><svg class="ico" style="width:17px"><use href="#search"/></svg>Find a server</span><span class="tabs"><span class="on">All 5</span><span>Active 3</span><span>Not added 2</span></span></div>
+    </div>
+    <div class="servers">
+      <article class="server glass" style="--b:linear-gradient(120deg,#3b2a6e,#6c3c7d 60%,#20406b)"><div class="banner"></div><span class="gicon">MC</span><h3>Moonlit Café</h3><div class="meta"><span>1,284 members</span><span class="chip ok"><i></i>Active</span></div><div class="bar"><span class="mods"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span><span class="btn sm">Open</span></div></article>
+      <article class="server glass" style="--b:linear-gradient(120deg,#1d3d6b,#3a5fa0 60%,#4a3a86);--g:linear-gradient(135deg,var(--sky),var(--lavender))"><div class="banner"></div><span class="gicon">PX</span><h3>Pixel Raiders</h3><div class="meta"><span>342 members</span><span class="chip ok"><i></i>Active</span></div><div class="bar"><span class="mods"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i></span><span class="btn sm">Open</span></div></article>
+      <article class="server glass" style="--b:linear-gradient(120deg,#5a2a55,#8c3f73 60%,#3d2a6b);--g:linear-gradient(135deg,var(--pink),#ffc6a0)"><div class="banner"></div><span class="gicon">AS</span><h3>Art Studio</h3><div class="meta"><span>89 members</span><span class="chip ok"><i></i>Active</span></div><div class="bar"><span class="mods"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="btn sm">Open</span></div></article>
+      <article class="server glass dim" style="--b:linear-gradient(120deg,#2b3a4a,#3c4a5c)"><div class="banner"></div><span class="gicon" style="--g:rgb(255 255 255 / .12);color:var(--ink)">DN</span><h3>D&amp;D Night</h3><div class="meta"><span>24 members</span><span class="chip">Not added</span></div><div class="bar"><span style="color:var(--muted);font-size:.8rem">LunaEcho isn't here yet</span><span class="btn sm ghost"><svg class="ico" style="width:16px"><use href="#plus"/></svg>Add</span></div></article>
+      <article class="server glass dim" style="--b:linear-gradient(120deg,#33304a,#45405e)"><div class="banner"></div><span class="gicon" style="--g:rgb(255 255 255 / .12);color:var(--ink)">TS</span><h3>Test Server</h3><div class="meta"><span>3 members</span><span class="chip">Not added</span></div><div class="bar"><span style="color:var(--muted);font-size:.8rem">LunaEcho isn't here yet</span><span class="btn sm ghost"><svg class="ico" style="width:16px"><use href="#plus"/></svg>Add</span></div></article>
+      <div class="add"><span class="tile"><svg class="ico"><use href="#plus"/></svg></span><strong style="color:var(--ink)">Missing a server?</strong><span style="color:var(--muted);max-width:240px">You need Manage Server there. Invite LunaEcho, then it shows up here.</span></div>
+    </div>
+  </section>
+</div>
+<div class="caption">2 · Server picker</div>
+
+<!-- ════════ 3. SERVER OVERVIEW ════════ -->
+<div class="screen" id="overview">
+  <div class="sky"></div>
+  <div class="shell">
+    <aside class="side">
+      <span class="brand display"><img src="../lunaecho-logo-dark.svg" alt=""><span>Luna<span class="gtext">Echo</span></span></span>
+      <div class="guild"><span class="gicon">MC</span><div><strong>Moonlit Café</strong><small>Cloud plan</small></div><svg class="ico" style="color:var(--muted)"><use href="#chev"/></svg></div>
+      <a class="item on"><svg class="ico"><use href="#grid"/></svg>Overview</a>
+      <h5 class="label">Safety</h5>
+      <a class="item"><svg class="ico"><use href="#shield"/></svg>Moderation<i class="dot"></i></a>
+      <a class="item"><svg class="ico"><use href="#log"/></svg>Logs<i class="dot"></i></a>
+      <h5 class="label">Community</h5>
+      <a class="item"><svg class="ico"><use href="#wave"/></svg>Welcome<i class="dot"></i></a>
+      <a class="item"><svg class="ico"><use href="#tag"/></svg>Roles<i class="dot"></i></a>
+      <a class="item"><svg class="ico"><use href="#ticket"/></svg>Tickets<i class="dot off"></i></a>
+      <a class="item"><svg class="ico"><use href="#levels"/></svg>Levels<i class="dot"></i></a>
+      <h5 class="label">Voice &amp; more</h5>
+      <a class="item"><svg class="ico"><use href="#mic"/></svg>Voice Rooms<i class="dot"></i></a>
+      <a class="item"><svg class="ico"><use href="#music"/></svg>Music<svg class="ico" style="margin-left:auto;width:15px;color:var(--muted)"><use href="#lock"/></svg></a>
+      <a class="item"><svg class="ico"><use href="#bolt"/></svg>Automation<svg class="ico" style="margin-left:auto;width:15px;color:var(--muted)"><use href="#lock"/></svg></a>
+      <a class="item"><svg class="ico"><use href="#bell"/></svg>Social<svg class="ico" style="margin-left:auto;width:15px;color:var(--muted)"><use href="#lock"/></svg></a>
+      <div class="foot"><span class="ava"></span>mira<svg class="ico" style="margin-left:auto;color:var(--muted)"><use href="#out"/></svg></div>
+    </aside>
+
+    <main class="main">
+      <div class="crumbs"><span>Servers / <b>Moonlit Café</b> / Overview</span><span class="search"><svg class="ico" style="width:17px"><use href="#search"/></svg>Jump to a setting<kbd>Ctrl K</kbd></span></div>
+
+      <section class="ov-head glass">
+        <span class="gicon">MC</span>
+        <div><span class="label" style="color:var(--lavender)">Server overview</span><h1 class="display">Moonlit Café</h1><div class="chips"><span class="chip ok"><i></i>LunaEcho online</span><span class="chip pink">Cloud plan</span><span class="chip">1,284 members</span></div></div>
+        <span class="btn ghost sm">View in Discord ↗</span>
+      </section>
+
+      <div class="stats">
+        <div class="stat glass"><div class="ring"></div><div><span class="display n gtext">7 / 11</span><small>modules running</small></div></div>
+        <div class="stat glass"><span class="tile" style="--c:var(--pink)"><svg class="ico"><use href="#shield"/></svg></span><div><span class="display n">12</span><small>AutoMod blocks this week</small></div></div>
+        <div class="stat glass"><span class="tile" style="--c:var(--lavender)"><svg class="ico"><use href="#wave"/></svg></span><div><span class="display n">38</span><small>new members this week</small></div></div>
+        <div class="stat glass"><span class="tile" style="--c:var(--sky)"><svg class="ico"><use href="#ticket"/></svg></span><div><span class="display n">2</span><small>open tickets</small></div></div>
+      </div>
+
+      <div class="grid2">
+        <section class="panel glass">
+          <h2 class="display">Modules <span class="chip">Off keeps its settings</span></h2>
+          <div class="modgrid">
+            <div class="mod"><span class="tile" style="--c:var(--pink)"><svg class="ico"><use href="#shield"/></svg></span><div><strong>Moderation</strong><small>AutoMod, cases and warnings</small></div><span class="switch on"></span></div>
+            <div class="mod"><span class="tile" style="--c:var(--lavender)"><svg class="ico"><use href="#log"/></svg></span><div><strong>Logs</strong><small>Messages, members, voice</small></div><span class="switch on"></span></div>
+            <div class="mod"><span class="tile" style="--c:var(--sky)"><svg class="ico"><use href="#wave"/></svg></span><div><strong>Welcome</strong><small>Cards, autoroles, verification</small></div><span class="switch on"></span></div>
+            <div class="mod"><span class="tile" style="--c:var(--pink)"><svg class="ico"><use href="#tag"/></svg></span><div><strong>Roles</strong><small>Self-assign menus</small></div><span class="switch on"></span></div>
+            <div class="mod"><span class="tile off"><svg class="ico"><use href="#ticket"/></svg></span><div><strong>Tickets</strong><small>Private support threads</small></div><span class="switch"></span></div>
+            <div class="mod"><span class="tile" style="--c:var(--sky)"><svg class="ico"><use href="#levels"/></svg></span><div><strong>Levels</strong><small>XP, rewards, leaderboard</small></div><span class="switch on"></span></div>
+            <div class="mod"><span class="tile" style="--c:var(--pink)"><svg class="ico"><use href="#mic"/></svg></span><div><strong>Voice Rooms</strong><small>Join-to-create rooms</small></div><span class="switch on"></span></div>
+            <div class="mod locked"><span class="tile off"><svg class="ico"><use href="#music"/></svg></span><div><strong>Music</strong><small>In Custom and Self-Hosted</small></div><span class="chip lav">Custom</span></div>
+          </div>
+        </section>
+        <section class="panel glass">
+          <h2 class="display">Recent activity</h2>
+          <ul class="feed">
+            <li><span class="tile" style="--c:var(--pink)"><svg class="ico"><use href="#shield"/></svg></span><div><b>AutoMod</b> timed out spam_bot for an invite link<time>4 min ago</time></div></li>
+            <li><span class="tile" style="--c:var(--sky)"><svg class="ico"><use href="#levels"/></svg></span><div><b>mira</b> reached level 12<time>21 min ago</time></div></li>
+            <li><span class="tile" style="--c:var(--lavender)"><svg class="ico"><use href="#wave"/></svg></span><div><b>kai</b> joined and was verified<time>1 h ago</time></div></li>
+            <li><span class="tile" style="--c:var(--lavender)"><svg class="ico"><use href="#tool"/></svg></span><div><b>You</b> changed the welcome card<time>yesterday</time></div></li>
+          </ul>
+          <div class="setup"><strong style="font-size:.95rem">Finish setting up</strong><div class="progress"><i></i></div><span style="color:var(--soft);font-size:.84rem">Next: choose a log channel for voice activity.</span></div>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+<div class="caption">3 · Server overview (inside a server)</div>
+<script>
+// ?only=<id> shows one screen without captions, for render.mjs.
+const only = new URLSearchParams(location.search).get('only');
+if (only) document.querySelectorAll('.screen, .caption').forEach((el) => { if (el.id !== only) el.remove(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512">
+  <title>LunaEcho icon (light)</title>
+  <defs>
+    <linearGradient id="mark-grad" gradientUnits="userSpaceOnUse" x1="96" y1="96" x2="432" y2="416">
+      <stop offset="0" stop-color="#E0559F"/><stop offset="0.5" stop-color="#8B6CF0"/><stop offset="1" stop-color="#3E9BE8"/>
+    </linearGradient>
+    <radialGradient id="mark-glow" gradientUnits="userSpaceOnUse" cx="240" cy="256" r="230">
+      <stop offset="0" stop-color="#8B6CF0" stop-opacity="0.38"/><stop offset="1" stop-color="#8B6CF0" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bg-grad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="512" y2="512"><stop offset="0" stop-color="#FBF8FF"/><stop offset="1" stop-color="#E4DCFF"/></linearGradient>
+  </defs>
+  <g id="background" inkscape:groupmode="layer" inkscape:label="Background">
+      <rect id="background-tile" x="0" y="0" width="512" height="512" rx="116" ry="116" fill="url(#bg-grad)"/>
+  </g>
+  <g id="mark-glow" inkscape:groupmode="layer" inkscape:label="Mark glow">
+      <circle id="mark-glow-disc" cx="256" cy="270" r="230" fill="url(#mark-glow)"/>
+  </g>
+  <g id="mark" inkscape:groupmode="layer" inkscape:label="Mark">
+      
+      <g id="mark-orbit-back-group" transform="translate(256,300) rotate(-20)"><ellipse id="mark-orbit-back" cx="0" cy="0" rx="230" ry="58" fill="none" stroke="url(#mark-grad)" stroke-width="18" stroke-opacity="0.55"/></g>
+      <g id="mark-head">
+        <path id="mark-ear-left" fill="url(#mark-grad)" d="M126,250 C116,190 118,110 132,64 C138,46 156,42 168,52 C200,78 230,110 248,150 L206,230 Z"/>
+        <path id="mark-ear-right" fill="url(#mark-grad)" d="M386,250 C396,190 394,110 380,64 C374,46 356,42 344,52 C312,78 282,110 264,150 L306,230 Z"/>
+        <path id="mark-ear-left-inner" fill="#FBD0EA" d="M146,214 C140,170 142,116 152,86 C156,76 166,74 172,82 C194,104 212,128 226,156 L196,224 Z"/>
+        <path id="mark-ear-right-inner" fill="#FBD0EA" d="M366,214 C372,170 370,116 360,86 C356,76 346,74 340,82 C318,104 300,128 286,156 L316,224 Z"/>
+        <circle id="mark-face" cx="256" cy="282" r="138" fill="url(#mark-grad)"/>
+      </g>
+      <g id="mark-features">
+        <path id="mark-eye-left" fill="none" stroke="#1E1A3D" stroke-width="16" stroke-linecap="round" d="M188,276 Q210,250 232,276"/>
+        <path id="mark-eye-right" fill="none" stroke="#1E1A3D" stroke-width="16" stroke-linecap="round" d="M280,276 Q302,250 324,276"/>
+        <path id="mark-tongue" fill="#FF6F9F" d="M242,326 L270,326 A14,14 0 0 1 242,326 Z"/>
+        <path id="mark-mouth" fill="none" stroke="#1E1A3D" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" d="M232,316 Q244,334 256,320 Q268,334 280,316"/>
+      </g>
+      <g id="mark-orbit-front-group" transform="translate(256,300) rotate(-20)"><path id="mark-orbit-front" fill="none" stroke="url(#mark-grad)" stroke-width="18" stroke-linecap="round" d="M-230,0 A230,58 0 0 0 230,0"/></g>
+  </g>
+</svg>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" width="512" height="512" viewBox="0 0 512 512">
+  <title>LunaEcho icon (light)</title>
+  <defs>
+    <linearGradient id="mark-grad" gradientUnits="userSpaceOnUse" x1="96" y1="96" x2="432" y2="416">
+      <stop offset="0" stop-color="#E0559F"/><stop offset="0.5" stop-color="#8B6CF0"/><stop offset="1" stop-color="#3E9BE8"/>
+    </linearGradient>
+    <radialGradient id="mark-glow" gradientUnits="userSpaceOnUse" cx="240" cy="256" r="230">
+      <stop offset="0" stop-color="#8B6CF0" stop-opacity="0.38"/><stop offset="1" stop-color="#8B6CF0" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="bg-grad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="512" y2="512"><stop offset="0" stop-color="#FBF8FF"/><stop offset="1" stop-color="#E4DCFF"/></linearGradient>
+  </defs>
+  <g id="background" inkscape:groupmode="layer" inkscape:label="Background">
+      <rect id="background-tile" x="0" y="0" width="512" height="512" rx="116" ry="116" fill="url(#bg-grad)"/>
+  </g>
+  <g id="mark-glow" inkscape:groupmode="layer" inkscape:label="Mark glow">
+      <circle id="mark-glow-disc" cx="256" cy="250" r="230" fill="url(#mark-glow)"/>
+  </g>
+  <g id="mark" inkscape:groupmode="layer" inkscape:label="Mark">
+      
+      <path id="mark-bubble" fill="url(#mark-grad)" d="M160,96 H352 A80,80 0 0 1 432,176 V304 A80,80 0 0 1 352,384 H232 L150,444 L164,384 H160 A80,80 0 0 1 80,304 V176 A80,80 0 0 1 160,96 Z"/>
+      <path id="mark-moon" fill="#F4F1FF" d="M332.56,277.05 A96,96 0 1 1 243.86,144 A80,80 0 1 0 332.56,277.05 Z"/>
+      <path id="mark-star" fill="#F4F1FF" d="M346,142 C350.16,163.84 350.16,163.84 372,168 C350.16,172.16 350.16,172.16 346,194 C341.84,172.16 341.84,172.16 320,168 C341.84,163.84 341.84,163.84 346,142 Z"/>
+  </g>
+</svg>

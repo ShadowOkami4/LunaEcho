@@ -19,6 +19,8 @@ export type DiscordUser = Readonly<{
 }>;
 
 export type DiscordPartialGuild = Readonly<{
+  /** Asked for with with_counts; Discord may leave it out. */
+  approximate_member_count?: number;
   icon: string | null;
   id: string;
   name: string;
@@ -143,7 +145,7 @@ const userGuildCache = promiseCache<readonly DiscordPartialGuild[]>(60_000, 5_00
 /** The user's servers with their effective permissions; cached briefly per access token. */
 export function fetchUserGuilds(accessToken: string): Promise<readonly DiscordPartialGuild[]> {
   return shared(userGuildCache, accessToken, () =>
-    request<DiscordPartialGuild[]>("/users/@me/guilds", `Bearer ${accessToken}`),
+    request<DiscordPartialGuild[]>("/users/@me/guilds?with_counts=true", `Bearer ${accessToken}`),
   );
 }
 
