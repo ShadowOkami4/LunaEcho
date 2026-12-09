@@ -334,6 +334,8 @@ export {
   welcomeCardBackgrounds,
   WelcomeCardImageError,
   welcomeCardInitials,
+  registerCardFonts,
+  cardFontStack,
   welcomeCardLayouts,
   welcomeCardSize,
   type WelcomeCardBackground,
@@ -371,3 +373,14 @@ export {
   type CustomBotUsageReading,
   type CustomBotStatus,
 } from "./platform/custom-bot-service.js";
+export {
+  lunaEmojiNamePattern,
+  lunaEmojiNames,
+  lunaEmojiSize,
+  lunaEmojiSvg,
+  lunaEmojiUploadName,
+  lunaEmojiVersion,
+  renderLunaEmoji,
+  type LunaEmojiName,
+} from "./branding/luna-emojis.js";
+export { rankCardSize, renderRankCard, type RankCardPicture } from "./levels/rank-card-renderer.js";

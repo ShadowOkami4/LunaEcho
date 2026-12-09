@@ -1,7 +1,8 @@
 import { toError, type AppLogger } from "@lunaecho/core";
-import type { LevelService, LevelUp, RankCard } from "@lunaecho/modules";
+import { renderRankCard, type LevelService, type LevelUp, type RankCard } from "@lunaecho/modules";
 import {
   ActionRowBuilder,
+  AttachmentBuilder,
   ButtonBuilder,
   ButtonStyle,
   ChannelType,
@@ -11,6 +12,7 @@ import {
   type Client,
   type Guild,
   type MessageActionRowComponentBuilder,
+  type User,
   type RESTPostAPIChatInputApplicationCommandsJSONBody,
 } from "discord.js";
 
@@ -20,6 +22,7 @@ import type {
   RoutedComponentInteraction,
 } from "../../infrastructure/discord/commands/component-interaction-registry.js";
 import {
+  respondWithComponentsV2Ephemerally,
   respondWithPanelEphemerally,
   updatePanel,
 } from "../../infrastructure/discord/commands/interaction-responder.js";
@@ -106,22 +109,70 @@ async function createLeaderboardPanel(
   };
 }
 
-export function createRankCommand(service: LevelService): ChatInputCommand {
+const rankCardFile = "rank.png";
+const avatarTimeoutMilliseconds = 5_000;
+
+/** The member's avatar as PNG bytes, or undefined when Discord is slow or the fetch fails. */
+async function avatarBytes(user: User): Promise<Uint8Array | undefined> {
+  try {
+    const response = await fetch(user.displayAvatarURL({ extension: "png", size: 256 }), {
+      signal: AbortSignal.timeout(avatarTimeoutMilliseconds),
+    });
+    return response.ok ? new Uint8Array(await response.arrayBuffer()) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** The rank as a rendered card above the Leaderboard button. */
+export function createRankCardPanel(card: RankCard): PanelOptions {
+  return {
+    blocks: [{ kind: "gallery", urls: [`attachment://${rankCardFile}`] }],
+    body: `<@${card.userId}>`,
+    eyebrow: "Levels",
+    rows: createRankPanel(card).rows ?? [],
+    title: "Rank",
+  };
+}
+
+export function createRankCommand(service: LevelService, logger?: AppLogger): ChatInputCommand {
   return {
     data: rankCommandData,
     guildOnly: true,
     requiredCapability: "levels",
 
     async execute({ interaction }): Promise<void> {
-      if (interaction.guildId === null) {
+      if (!interaction.inCachedGuild()) {
         throw new Error("Rank command executed outside a guild");
       }
 
       const user = interaction.options.getUser("member") ?? interaction.user;
-      await respondWithPanelEphemerally(
-        interaction,
-        createRankPanel(await service.getRank(interaction.guildId, user.id)),
-      );
+      const card = await service.getRank(interaction.guildId, user.id);
+      const member = await interaction.guild.members.fetch(user.id).catch(() => null);
+      let picture: Buffer | undefined;
+
+      try {
+        picture = await renderRankCard({
+          avatar: await avatarBytes(member?.user ?? user),
+          displayName: member?.displayName ?? user.displayName,
+          level: card.level,
+          progress: card.progress,
+          rank: card.rank,
+          totalXp: card.totalXp,
+        });
+      } catch (error) {
+        logger?.warn({ err: toError(error) }, "Could not draw a rank card");
+      }
+
+      if (picture === undefined) {
+        await respondWithPanelEphemerally(interaction, createRankPanel(card));
+        return;
+      }
+
+      await respondWithComponentsV2Ephemerally(interaction, {
+        components: [createPanel(createRankCardPanel(card))],
+        files: [new AttachmentBuilder(picture, { name: rankCardFile })],
+      });
     },
   };
 }

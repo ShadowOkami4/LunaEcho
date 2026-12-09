@@ -9,6 +9,7 @@ import {
 } from "discord.js";
 
 import type { PanelOptions } from "../../infrastructure/discord/components/panel.js";
+import { lunaEmoji } from "../../infrastructure/discord/luna-emojis.js";
 
 export const roomPanelPrefix = "room:";
 
@@ -104,7 +105,12 @@ export function createRoomPanel(
         ...noticeBlock,
         { kind: "separator" },
         {
-          accessory: button(roomPanelIds.claim, "Claim", "👑", ButtonStyle.Primary),
+          accessory: button(
+            roomPanelIds.claim,
+            "Claim",
+            lunaEmoji("claim", "👑"),
+            ButtonStyle.Primary,
+          ),
           content:
             "**Owner gone?**\n-# Once the owner has left, anyone inside can take the room over.",
           kind: "section",
@@ -115,7 +121,7 @@ export function createRoomPanel(
       footer: "Only the owner can change this room.",
       rows: [
         new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
-          button(roomPanelIds.refresh, "Refresh", "🔄"),
+          button(roomPanelIds.refresh, "Refresh", lunaEmoji("refresh", "🔄")),
         ),
       ],
       title,
@@ -131,15 +137,15 @@ export function createRoomPanel(
       {
         kind: "row",
         row: new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
-          button(roomPanelIds.rename, "Rename", "✏️"),
-          button(roomPanelIds.limit, "Limit", "👥"),
+          button(roomPanelIds.rename, "Rename", lunaEmoji("rename", "✏️")),
+          button(roomPanelIds.limit, "Limit", lunaEmoji("limit", "👥")),
           locked
-            ? button(roomPanelIds.unlock, "Unlock", "🔓", ButtonStyle.Success)
-            : button(roomPanelIds.lock, "Lock", "🔒"),
+            ? button(roomPanelIds.unlock, "Unlock", lunaEmoji("unlock", "🔓"), ButtonStyle.Success)
+            : button(roomPanelIds.lock, "Lock", lunaEmoji("lock", "🔒")),
           hidden
-            ? button(roomPanelIds.show, "Show", "👁️", ButtonStyle.Success)
-            : button(roomPanelIds.hide, "Hide", "🙈"),
-          button(roomPanelIds.refresh, "Refresh", "🔄"),
+            ? button(roomPanelIds.show, "Show", lunaEmoji("show", "👁️"), ButtonStyle.Success)
+            : button(roomPanelIds.hide, "Hide", lunaEmoji("hide", "🙈")),
+          button(roomPanelIds.refresh, "Refresh", lunaEmoji("refresh", "🔄")),
         ),
       },
       { kind: "separator", divider: false },

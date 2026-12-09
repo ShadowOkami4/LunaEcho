@@ -55,7 +55,8 @@ export type WelcomeCardContent = Readonly<{
  * The two subset files are separate families: registered under one name, the extended subset
  * would shadow the basic Latin letters. The font list falls back from one to the other.
  */
-const fontStack = `"LunaEcho Card", "LunaEcho Card Extended"`;
+export const cardFontStack = `"LunaEcho Card", "LunaEcho Card Extended"`;
+const fontStack = cardFontStack;
 const fontFiles = [
   ["roboto-flex-latin.woff2", "LunaEcho Card"],
   ["roboto-flex-latin-ext.woff2", "LunaEcho Card Extended"],
@@ -67,7 +68,8 @@ export function defaultWelcomeCardFontFolder(): string {
   return resolve(dirname(fileURLToPath(import.meta.url)), "..", "..", "assets", "fonts");
 }
 
-function registerFonts(fontFolder: string): void {
+/** Registers the card fonts once per process; rank cards use them too. */
+export function registerCardFonts(fontFolder = defaultWelcomeCardFontFolder()): void {
   if (fontsRegistered) {
     return;
   }
@@ -365,7 +367,7 @@ export async function renderWelcomeCard(
     fontFolder?: string;
   }>,
 ): Promise<Buffer> {
-  registerFonts(options.fontFolder ?? defaultWelcomeCardFontFolder());
+  registerCardFonts(options.fontFolder ?? defaultWelcomeCardFontFolder());
   const { content, design } = options;
   const { height, width } = welcomeCardSize;
   const canvas = createCanvas(width, height);

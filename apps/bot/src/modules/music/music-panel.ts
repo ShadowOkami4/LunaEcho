@@ -19,6 +19,7 @@ import {
 } from "discord.js";
 
 import type { PanelOptions } from "../../infrastructure/discord/components/panel.js";
+import { lunaEmoji } from "../../infrastructure/discord/luna-emojis.js";
 
 export const musicPanelPrefix = "music:";
 
@@ -185,22 +186,22 @@ export function createMusicPlayerPanel(
   );
   const controls = new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
     session.paused
-      ? button("pause", "Resume", "▶️", ButtonStyle.Success)
-      : button("pause", "Pause", "⏸️", ButtonStyle.Primary),
-    button("skip", "Skip", "⏭️"),
-    button("stop", "Stop", "⏹️", ButtonStyle.Danger),
+      ? button("pause", "Resume", lunaEmoji("play", "▶️"), ButtonStyle.Success)
+      : button("pause", "Pause", lunaEmoji("pause", "⏸️"), ButtonStyle.Primary),
+    button("skip", "Skip", lunaEmoji("skip", "⏭️")),
+    button("stop", "Stop", lunaEmoji("stop", "⏹️"), ButtonStyle.Danger),
     button(
       "loop",
       loopLabels[session.loopMode],
-      session.loopMode === "track" ? "🔂" : "🔁",
+      session.loopMode === "track" ? lunaEmoji("loop-one", "🔂") : lunaEmoji("loop", "🔁"),
       session.loopMode === "off" ? ButtonStyle.Secondary : ButtonStyle.Success,
     ),
-    button("shuffle", "Shuffle", "🔀"),
+    button("shuffle", "Shuffle", lunaEmoji("shuffle", "🔀")),
   );
   const levels = new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
-    button("volume-down", `${volumeStep}`, "🔉"),
-    button("volume-up", `${volumeStep}`, "🔊"),
-    button("refresh", "Refresh", "🔄"),
+    button("volume-down", `${volumeStep}`, lunaEmoji("volume-down", "🔉")),
+    button("volume-up", `${volumeStep}`, lunaEmoji("volume-up", "🔊")),
+    button("refresh", "Refresh", lunaEmoji("refresh", "🔄")),
   );
   const queue =
     upcoming.length === 0
@@ -228,7 +229,7 @@ export function createMusicPlayerPanel(
       },
       { kind: "separator" },
       {
-        content: `🔊 **${session.volume}%** \`${volumeBar(session.volume)}\` · ${loopNames[session.loopMode]}`,
+        content: `${lunaEmoji("volume-up", "🔊")} **${session.volume}%** \`${volumeBar(session.volume)}\` · ${loopNames[session.loopMode]}`,
         kind: "text",
       },
       { kind: "row", row: levels },

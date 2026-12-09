@@ -21,7 +21,7 @@ export function createLevelsModule(context: ModuleContext, database: LunaDatabas
   );
 
   return {
-    commands: [createRankCommand(levels)],
+    commands: [createRankCommand(levels, logger)],
     components: [new LeaderboardPanelHandler(levels)],
     invalidate: (guildId) => {
       levels.invalidate(guildId);
