@@ -11,11 +11,26 @@ import {
 
 export const welcomeCardSize = { height: 450, width: 1024 } as const;
 
-export const welcomeCardLayouts = ["centered", "left"] as const;
+/**
+ * "glass" sets avatar and text on a frosted panel; "spotlight" puts a large avatar in a glowing
+ * halo above the text.
+ */
+export const welcomeCardLayouts = ["centered", "left", "glass", "spotlight"] as const;
 export type WelcomeCardLayout = (typeof welcomeCardLayouts)[number];
 
 /** Built-in backgrounds in the LunaEcho palette; "image" uses the uploaded picture. */
-export const welcomeCardBackgrounds = ["luna", "night", "aurora", "sunset", "image"] as const;
+export const welcomeCardBackgrounds = [
+  "luna",
+  "night",
+  "aurora",
+  "sunset",
+  "ocean",
+  "forest",
+  "ember",
+  "starfield",
+  "grid",
+  "image",
+] as const;
 export type WelcomeCardBackground = (typeof welcomeCardBackgrounds)[number];
 
 export type WelcomeCardDesign = Readonly<{
@@ -64,11 +79,16 @@ function registerFonts(fontFolder: string): void {
   fontsRegistered = true;
 }
 
+type BackgroundPreset = Readonly<{
+  base: string;
+  /** Radial glows as [x, y, colour], with x and y relative to the card. */
+  glows: readonly (readonly [number, number, string])[];
+  /** Drawn over the glows. */
+  pattern?: "grid" | "stars";
+}>;
+
 const backgroundPresets: Readonly<
-  Record<
-    Exclude<WelcomeCardBackground, "image">,
-    Readonly<{ base: string; glows: readonly (readonly [number, number, string])[] }>
-  >
+  Record<Exclude<WelcomeCardBackground, "image">, BackgroundPreset>
 > = {
   aurora: {
     base: "#0f1a24",
@@ -98,7 +118,89 @@ const backgroundPresets: Readonly<
       [0.9, 0.1, "rgba(255, 133, 210, 0.45)"],
     ],
   },
+  ocean: {
+    base: "#07141f",
+    glows: [
+      [0.2, 1.1, "rgba(40, 140, 220, 0.55)"],
+      [0.85, 0.05, "rgba(90, 230, 230, 0.35)"],
+    ],
+  },
+  forest: {
+    base: "#0c1610",
+    glows: [
+      [0.15, 0.85, "rgba(90, 200, 120, 0.42)"],
+      [0.9, 0.15, "rgba(200, 230, 140, 0.28)"],
+    ],
+  },
+  ember: {
+    base: "#170a08",
+    glows: [
+      [0.5, 1.2, "rgba(255, 90, 50, 0.55)"],
+      [0.05, 0.1, "rgba(255, 180, 80, 0.3)"],
+    ],
+  },
+  starfield: {
+    base: "#06060f",
+    glows: [
+      [0.8, 0.2, "rgba(171, 116, 255, 0.28)"],
+      [0.15, 0.95, "rgba(158, 207, 255, 0.2)"],
+    ],
+    pattern: "stars",
+  },
+  grid: {
+    base: "#0b0a16",
+    glows: [
+      [0.5, 0, "rgba(171, 116, 255, 0.35)"],
+      [0.9, 1, "rgba(255, 133, 210, 0.25)"],
+    ],
+    pattern: "grid",
+  },
 };
+
+/** A small seeded generator, so every card draws the same stars. */
+function seededRandom(seed: number): () => number {
+  let state = seed >>> 0;
+  return () => {
+    state = (state * 1_664_525 + 1_013_904_223) >>> 0;
+    return state / 4_294_967_296;
+  };
+}
+
+function drawPattern(context: SKRSContext2D, pattern: "grid" | "stars"): void {
+  const { height, width } = welcomeCardSize;
+
+  if (pattern === "stars") {
+    const random = seededRandom(0x1a2b3c);
+
+    for (let star = 0; star < 160; star += 1) {
+      const radius = random() < 0.9 ? 0.6 + random() * 0.8 : 1.6 + random();
+      context.globalAlpha = 0.35 + random() * 0.65;
+      context.fillStyle = "#ffffff";
+      context.beginPath();
+      context.arc(random() * width, random() * height, radius, 0, Math.PI * 2);
+      context.fill();
+    }
+
+    context.globalAlpha = 1;
+    return;
+  }
+
+  context.strokeStyle = "rgba(255, 255, 255, 0.06)";
+  context.lineWidth = 1;
+  context.beginPath();
+
+  for (let x = 0.5; x < width; x += 48) {
+    context.moveTo(x, 0);
+    context.lineTo(x, height);
+  }
+
+  for (let y = 0.5; y < height; y += 48) {
+    context.moveTo(0, y);
+    context.lineTo(width, y);
+  }
+
+  context.stroke();
+}
 
 function drawCover(context: SKRSContext2D, image: Image, width: number, height: number): void {
   const scale = Math.max(width / image.width, height / image.height);
@@ -115,7 +217,7 @@ function drawCover(context: SKRSContext2D, image: Image, width: number, height: 
 
 function drawPreset(context: SKRSContext2D, preset: Exclude<WelcomeCardBackground, "image">): void {
   const { height, width } = welcomeCardSize;
-  const { base, glows } = backgroundPresets[preset];
+  const { base, glows, pattern } = backgroundPresets[preset];
   context.fillStyle = base;
   context.fillRect(0, 0, width, height);
 
@@ -133,6 +235,54 @@ function drawPreset(context: SKRSContext2D, preset: Exclude<WelcomeCardBackgroun
     context.fillStyle = gradient;
     context.fillRect(0, 0, width, height);
   }
+
+  if (pattern !== undefined) {
+    drawPattern(context, pattern);
+  }
+}
+
+function roundedRectangle(
+  context: SKRSContext2D,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  radius: number,
+): void {
+  context.beginPath();
+  context.moveTo(x + radius, y);
+  context.arcTo(x + width, y, x + width, y + height, radius);
+  context.arcTo(x + width, y + height, x, y + height, radius);
+  context.arcTo(x, y + height, x, y, radius);
+  context.arcTo(x, y, x + width, y, radius);
+  context.closePath();
+}
+
+/** A soft glow in the accent colour; `color` is any CSS colour, the glow fades to transparent. */
+function drawHalo(
+  context: SKRSContext2D,
+  color: string,
+  centerX: number,
+  centerY: number,
+  radius: number,
+): void {
+  context.save();
+  const gradient = context.createRadialGradient(centerX, centerY, 0, centerX, centerY, radius);
+  gradient.addColorStop(0, color);
+  gradient.addColorStop(1, "rgba(0, 0, 0, 0)");
+  context.globalAlpha = 0.55;
+  context.fillStyle = gradient;
+  context.fillRect(centerX - radius, centerY - radius, radius * 2, radius * 2);
+  context.restore();
+}
+
+/**
+ * The first two letters or digits of the name. Emoji and symbols are skipped: the card font has
+ * no glyphs for them, so they would draw as empty boxes.
+ */
+export function welcomeCardInitials(displayName: string): string {
+  const letters = (displayName.match(/[\p{L}\p{N}]/gu) ?? []).slice(0, 2).join("").toUpperCase();
+  return letters.length === 0 ? "?" : letters;
 }
 
 /** Shrinks the font until the text fits, then cuts it with an ellipsis as a last resort. */
@@ -151,10 +301,13 @@ function fitText(
     context.font = `${weight} ${fontSize}px ${fontStack}`;
   }
 
+  // Cut by code points, so an emoji is never split into a broken half.
+  const characters = Array.from(text);
   let shown = text;
 
-  while (shown.length > 1 && context.measureText(shown).width > maxWidth) {
-    shown = `${shown.slice(0, -2)}…`;
+  while (characters.length > 1 && context.measureText(shown).width > maxWidth) {
+    characters.pop();
+    shown = `${characters.join("").trimEnd()}…`;
   }
 
   return shown;
@@ -195,7 +348,7 @@ async function drawAvatar(
     context.textAlign = "center";
     context.textBaseline = "middle";
     context.font = `700 ${Math.round(radius * 0.8)}px ${fontStack}`;
-    context.fillText(content.displayName.slice(0, 2).toUpperCase(), centerX, centerY + 2);
+    context.fillText(welcomeCardInitials(content.displayName), centerX, centerY + 2);
   } else {
     context.drawImage(avatar, centerX - radius, centerY - radius, radius * 2, radius * 2);
   }
@@ -236,7 +389,40 @@ export async function renderWelcomeCard(
   context.fillStyle = design.textColor;
   context.textBaseline = "alphabetic";
 
-  if (design.layout === "centered") {
+  if (design.layout === "glass") {
+    const panel = { height: 250, width: 880, x: 72, y: 100 };
+    context.save();
+    roundedRectangle(context, panel.x, panel.y, panel.width, panel.height, 32);
+    context.fillStyle = "rgba(255, 255, 255, 0.08)";
+    context.fill();
+    context.lineWidth = 2;
+    context.strokeStyle = "rgba(255, 255, 255, 0.16)";
+    context.stroke();
+    context.restore();
+
+    const avatarX = panel.x + 140;
+    const avatarY = panel.y + panel.height / 2;
+    await drawAvatar(context, content, design, avatarX, avatarY, 88);
+    context.fillStyle = design.textColor;
+    context.textAlign = "left";
+    const textLeft = avatarX + 130;
+    const maxWidth = panel.x + panel.width - textLeft - 40;
+    const title = fitText(context, content.title, 800, 52, maxWidth);
+    context.fillText(title, textLeft, avatarY + 2);
+    context.globalAlpha = 0.82;
+    const subtitle = fitText(context, content.subtitle, 500, 28, maxWidth);
+    context.fillText(subtitle, textLeft, avatarY + 48);
+  } else if (design.layout === "spotlight") {
+    drawHalo(context, design.accentColor, width / 2, 160, 260);
+    await drawAvatar(context, content, design, width / 2, 160, 108);
+    context.fillStyle = design.textColor;
+    context.textAlign = "center";
+    const title = fitText(context, content.title.toUpperCase(), 800, 50, width - 120);
+    context.fillText(title, width / 2, 355);
+    context.globalAlpha = 0.82;
+    const subtitle = fitText(context, content.subtitle, 500, 28, width - 160);
+    context.fillText(subtitle, width / 2, 400);
+  } else if (design.layout === "centered") {
     await drawAvatar(context, content, design, width / 2, 150, 92);
     context.fillStyle = design.textColor;
     context.textAlign = "center";

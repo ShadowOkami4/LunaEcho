@@ -41,6 +41,43 @@ function bannerFor(id: string): string {
 
 const numberFormat = new Intl.NumberFormat("en");
 
+/** The ring matches the card, so the avatar looks cut out of the banner it overlaps. */
+const avatarClass =
+  "relative z-10 -mt-8 size-16 shrink-0 rounded-[22px] shadow-[0_0_0_5px_var(--color-surface-low)]";
+
+/**
+ * The server icon, or its initials. It stays positioned above the banner: a dimmed banner uses
+ * CSS filters, which open a stacking context that would otherwise paint over the avatar.
+ */
+function ServerAvatar({
+  added,
+  icon,
+  name,
+}: Readonly<{ added: boolean; icon: string | null; name: string }>) {
+  if (icon !== null) {
+    return (
+      <Image
+        src={icon}
+        alt=""
+        width={64}
+        height={64}
+        className={`${avatarClass} bg-surface-highest`}
+      />
+    );
+  }
+
+  return (
+    <span
+      aria-hidden
+      className={`${avatarClass} grid place-items-center text-xl font-extrabold ${
+        added ? "bg-gradient text-on-primary" : "bg-surface-highest text-on-surface"
+      }`}
+    >
+      {Array.from(name.trim()).slice(0, 2).join("") || "?"}
+    </span>
+  );
+}
+
 /** The server cards with a search field and All / Active / Not added filters. */
 export function ServerGrid({
   missingHint,
@@ -128,23 +165,7 @@ export function ServerGrid({
                 style={{ background: bannerFor(server.id) }}
               />
               <div className="flex flex-1 flex-col px-5 pb-5">
-                {server.icon === null ? (
-                  <span
-                    className={`-mt-8 grid size-16 place-items-center rounded-[22px] text-xl font-extrabold shadow-[0_0_0_5px_var(--color-surface-low)] ${
-                      added ? "bg-gradient text-on-primary" : "bg-surface-highest text-on-surface"
-                    }`}
-                  >
-                    {server.name.slice(0, 2)}
-                  </span>
-                ) : (
-                  <Image
-                    src={server.icon}
-                    alt=""
-                    width={64}
-                    height={64}
-                    className="-mt-8 size-16 rounded-[22px] shadow-[0_0_0_5px_var(--color-surface-low)]"
-                  />
-                )}
+                <ServerAvatar added={added} icon={server.icon} name={server.name} />
                 <h2 className="mt-3 truncate text-lg font-bold">{server.name}</h2>
                 <p className="mt-0.5 flex items-center justify-between gap-3 text-sm text-faint">
                   <span>

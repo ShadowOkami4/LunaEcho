@@ -24,7 +24,7 @@ each module adds its own when it is implemented and measured.
 | Social Notifications |         Yes |    No |    Yes |
 
 Withholding Music, Automation, and Social Notifications from Cloud is a provisional product decision:
-those modules are not built, and their cost per server is the least predictable.
+those modules are built, but their cost per server is not measured yet and the least predictable.
 
 ## Quotas per server
 

@@ -255,6 +255,7 @@ export {
   renderWelcomeCard,
   welcomeCardBackgrounds,
   WelcomeCardImageError,
+  welcomeCardInitials,
   welcomeCardLayouts,
   welcomeCardSize,
   type WelcomeCardBackground,
