@@ -90,6 +90,7 @@ class RoleMenuHandler implements ComponentInteractionHandler {
     if (menu === undefined) {
       await respondWithPanelEphemerally(interaction, {
         body: "This role menu was removed.",
+        eyebrow: "Roles",
         title: "Not available",
         tone: "warning",
       });
@@ -111,6 +112,7 @@ class RoleMenuHandler implements ComponentInteractionHandler {
     if (blocked.length > 0) {
       await respondWithPanelEphemerally(interaction, {
         body: `LunaEcho cannot manage ${blocked.map((roleId) => `<@&${roleId}>`).join(", ")}. Its own role must be above these roles.`,
+        eyebrow: "Roles",
         title: "Role unavailable",
         tone: "danger",
       });
@@ -131,6 +133,7 @@ class RoleMenuHandler implements ComponentInteractionHandler {
     ];
     await respondWithPanelEphemerally(interaction, {
       body: lines.length === 0 ? "Nothing changed." : lines.join("\n"),
+      eyebrow: "Roles",
       title: "Your roles",
       tone: "success",
     });
@@ -180,6 +183,7 @@ export function createRolesModule(context: ModuleContext, database: LunaDatabase
             createPanel({
               body: menu.description.length === 0 ? "Choose your roles below." : menu.description,
               rows: createRoleMenuRows(menu),
+              eyebrow: "Roles",
               title: menu.title,
             }),
           ],

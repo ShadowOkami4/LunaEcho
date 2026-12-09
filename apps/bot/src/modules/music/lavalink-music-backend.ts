@@ -38,6 +38,7 @@ const endReasons = {
 
 function toMusicTrack(track: Track, requesterId: string): MusicTrack {
   return {
+    artworkUrl: track.info.artworkUrl ?? null,
     author: track.info.author,
     durationMilliseconds: track.info.length,
     encoded: track.encoded,

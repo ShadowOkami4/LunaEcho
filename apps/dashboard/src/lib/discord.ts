@@ -185,7 +185,8 @@ export function fetchBotGuildIds(
   });
 }
 
-const guildChannelCache = promiseCache<readonly DiscordChannel[]>(30_000, 1_000);
+// Short, so a channel renamed in Discord shows its new name on the next page view.
+const guildChannelCache = promiseCache<readonly DiscordChannel[]>(10_000, 1_000);
 
 export function fetchGuildChannels(
   guildId: string,

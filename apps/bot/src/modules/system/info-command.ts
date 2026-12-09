@@ -51,6 +51,8 @@ async function showServer(interaction: ChatInputCommandInteraction<"cached">): P
       `**Boosts:** ${guild.premiumSubscriptionCount ?? 0} (tier ${guild.premiumTier})`,
     ].join("\n"),
     footer: `Server id ${guild.id}`,
+    eyebrow: "Info · server",
+    thumbnailUrl: guild.iconURL({ size: 256 }),
     title: guild.name,
   });
 }
@@ -73,6 +75,8 @@ async function showUser(interaction: ChatInputCommandInteraction<"cached">): Pro
       `**Roles:** ${roles.length === 0 ? "none" : roles.slice(0, 20).join(" ")}${roles.length > 20 ? ` +${roles.length - 20}` : ""}`,
     ].join("\n"),
     footer: `User id ${user.id}`,
+    eyebrow: "Info · member",
+    thumbnailUrl: (member ?? user).displayAvatarURL({ size: 256 }),
     title: member?.displayName ?? user.username,
   });
 }
@@ -89,7 +93,9 @@ async function showBot(interaction: ChatInputCommandInteraction<"cached">): Prom
       `**Modules:** ${moduleCatalog.length}, switched on per server in the dashboard`,
     ].join("\n"),
     footer: `Node.js ${process.version} · discord.js ${discordJsVersion}`,
-    title: "LunaEcho",
+    eyebrow: "Info · bot",
+    thumbnailUrl: interaction.client.user.displayAvatarURL({ size: 256 }),
+    title: interaction.client.user.username,
     tone: "success",
   });
 }

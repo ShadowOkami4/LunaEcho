@@ -41,7 +41,7 @@ const nextLoopMode = { off: "track", queue: "off", track: "queue" } as const sat
   LoopMode,
   LoopMode
 >;
-const loopLabels = { off: "Loop: off", queue: "Loop: queue", track: "Loop: song" } as const;
+const loopLabels = { off: "Loop off", queue: "Loop queue", track: "Loop song" } as const;
 
 export const controlMessages = {
   done: "",
@@ -114,59 +114,133 @@ export function voiceChannelBlockers(guild: Guild, channelId: string): string[] 
 function button(
   action: MusicPanelAction,
   label: string,
+  emoji: string,
   style: ButtonStyle = ButtonStyle.Secondary,
 ): ButtonBuilder {
   return new ButtonBuilder()
     .setCustomId(`${musicPanelPrefix}${action}`)
+    .setEmoji(emoji)
     .setLabel(label)
     .setStyle(style);
 }
 
-/** The player: what is playing, what comes next, and buttons for every control. */
+/** Shortens long titles so a queue line stays on one or two lines. */
+function shorten(value: string, maximum: number): string {
+  return value.length <= maximum ? value : `${value.slice(0, maximum - 1).trimEnd()}…`;
+}
+
+/** Square brackets would end a markdown link early. */
+const linkText = (value: string) => value.replaceAll("[", "(").replaceAll("]", ")");
+
+function trackLink(track: MusicTrack, maximum: number): string {
+  const title = linkText(shorten(track.title, maximum));
+  return track.uri === null ? `**${title}**` : `**[${title}](${track.uri})**`;
+}
+
+function trackLength(track: MusicTrack): string {
+  return track.isStream ? "LIVE" : formatTrackDuration(track.durationMilliseconds);
+}
+
+/** Ten blocks that fill with the volume (0–100 % fills them all). */
+function volumeBar(volume: number): string {
+  const filled = Math.round(Math.min(100, Math.max(0, volume)) / 10);
+  return `${"▰".repeat(filled)}${"▱".repeat(10 - filled)}`;
+}
+
+const loopNames = {
+  off: "Loop off",
+  queue: "Looping the queue",
+  track: "Looping this song",
+} as const;
+
+/**
+ * The player: the song with its cover beside it, the controls right below, the queue, and the
+ * volume. Every part is a Components V2 piece, so it reads like an app rather than a message.
+ */
 export function createMusicPlayerPanel(
   session: SessionSnapshot | undefined,
   notice?: string,
 ): PanelOptions {
-  const prefix = notice === undefined || notice === "" ? "" : `> ${notice}\n\n`;
+  const noticeBlock =
+    notice === undefined || notice === ""
+      ? []
+      : [{ content: `> ${notice}`, kind: "text" } as const];
 
   if (session?.current === undefined) {
     return {
-      body: `${prefix}Nothing is playing. Start something with \`/music play\`.`,
-      title: "Music player",
+      blocks: noticeBlock,
+      body: "Join a voice channel and start a song with `/music play`. Songs, playlists and links all work.",
+      eyebrow: "Music",
+      title: "Nothing is playing",
       tone: "neutral",
     };
   }
 
-  const upcoming = session.upcoming
-    .slice(0, visibleQueueEntries)
-    .map((track, index) => `\`${index + 1}.\` ${formatTrack(track)}`);
+  const current = session.current;
+  const upcoming = session.upcoming.slice(0, visibleQueueEntries);
   const hidden = session.upcoming.length - upcoming.length;
+  const queueLength = session.upcoming.reduce(
+    (total, track) => total + (track.isStream ? 0 : track.durationMilliseconds),
+    0,
+  );
   const controls = new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
-    button("pause", session.paused ? "Resume" : "Pause", ButtonStyle.Primary),
-    button("skip", "Skip"),
-    button("stop", "Stop", ButtonStyle.Danger),
-    button("loop", loopLabels[session.loopMode]),
-    button("shuffle", "Shuffle"),
+    session.paused
+      ? button("pause", "Resume", "▶️", ButtonStyle.Success)
+      : button("pause", "Pause", "⏸️", ButtonStyle.Primary),
+    button("skip", "Skip", "⏭️"),
+    button("stop", "Stop", "⏹️", ButtonStyle.Danger),
+    button(
+      "loop",
+      loopLabels[session.loopMode],
+      session.loopMode === "track" ? "🔂" : "🔁",
+      session.loopMode === "off" ? ButtonStyle.Secondary : ButtonStyle.Success,
+    ),
+    button("shuffle", "Shuffle", "🔀"),
   );
   const levels = new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
-    button("volume-down", `Volume −${volumeStep}`),
-    button("volume-up", `Volume +${volumeStep}`),
-    button("refresh", "Refresh"),
+    button("volume-down", `${volumeStep}`, "🔉"),
+    button("volume-up", `${volumeStep}`, "🔊"),
+    button("refresh", "Refresh", "🔄"),
   );
+  const queue =
+    upcoming.length === 0
+      ? "-# Nothing queued. Add songs with `/music play`; the player leaves when the queue runs out."
+      : [
+          ...upcoming.map(
+            (track, index) =>
+              `\`${String(index + 1).padStart(2, "0")}\` ${trackLink(track, 56)}\n-# ${shorten(track.author, 48)} · ${trackLength(track)} · <@${track.requesterId}>`,
+          ),
+          ...(hidden > 0 ? [`-# …and ${hidden} more`] : []),
+        ].join("\n");
 
   return {
+    blocks: [
+      ...noticeBlock,
+      { kind: "row", row: controls },
+      { kind: "separator" },
+      {
+        content: [
+          `### Up next`,
+          `-# ${session.upcoming.length} ${session.upcoming.length === 1 ? "song" : "songs"}${queueLength > 0 ? ` · ${formatTrackDuration(queueLength)}` : ""}`,
+          queue,
+        ].join("\n"),
+        kind: "text",
+      },
+      { kind: "separator" },
+      {
+        content: `🔊 **${session.volume}%** \`${volumeBar(session.volume)}\` · ${loopNames[session.loopMode]}`,
+        kind: "text",
+      },
+      { kind: "row", row: levels },
+    ],
     body: [
-      `${prefix}**Now ${session.paused ? "paused" : "playing"}:** ${formatTrack(session.current)}`,
-      `-# Requested by <@${session.current.requesterId}>`,
-      "",
-      "### Up next",
-      ...(upcoming.length === 0 ? ["The queue is empty."] : upcoming),
-      ...(hidden > 0 ? [`…and ${hidden} more`] : []),
+      `**${shorten(current.author, 80)}**`,
+      `-# \`${trackLength(current)}\` · requested by <@${current.requesterId}> · in <#${session.voiceChannelId}>`,
     ].join("\n"),
-    footer: `Volume ${session.volume}% · ${loopLabels[session.loopMode]}`,
-    rows: [controls, levels],
-    title: "Music player",
-    tone: session.paused ? "neutral" : "success",
+    eyebrow: session.paused ? "Music · paused" : "Music · now playing",
+    thumbnailUrl: current.artworkUrl ?? null,
+    title: trackLink(current, 90).replaceAll("**", ""),
+    tone: session.paused ? "warning" : "info",
   };
 }
 

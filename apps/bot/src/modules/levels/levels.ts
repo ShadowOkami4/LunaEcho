@@ -42,6 +42,8 @@ function progressBar(current: number, needed: number): string {
   return `${"█".repeat(filled)}${"░".repeat(progressBarLength - filled)}`;
 }
 
+const medals = ["🥇", "🥈", "🥉"];
+
 function leaderboardButton(page: number, label: string, disabled = false): ButtonBuilder {
   return new ButtonBuilder()
     .setCustomId(`${rankPanelPrefix}page:${page}`)
@@ -63,6 +65,7 @@ export function createRankPanel(card: RankCard): PanelOptions {
         leaderboardButton(0, "Leaderboard"),
       ),
     ],
+    eyebrow: "Levels",
     title: "Rank",
   };
 }
@@ -88,7 +91,7 @@ async function createLeaderboardPanel(
         : entries
             .map(
               (entry) =>
-                `\`#${entry.position}\` <@${entry.userId}> · level ${entry.level} · ${entry.totalXp.toLocaleString("en-US")} XP`,
+                `${medals[entry.position - 1] ?? `\`#${entry.position}\``} <@${entry.userId}> · level ${entry.level} · ${entry.totalXp.toLocaleString("en-US")} XP`,
             )
             .join("\n"),
     footer: `Page ${current + 1} of ${pages}`,
@@ -98,6 +101,7 @@ async function createLeaderboardPanel(
         leaderboardButton(current + 1, "Next", current >= pages - 1),
       ),
     ],
+    eyebrow: "Levels",
     title: "Leaderboard",
   };
 }
@@ -220,6 +224,7 @@ export async function applyLevelUp(
           user?.username ?? "member",
           levelUp.newLevel,
         ),
+        eyebrow: "Levels",
         title: `Level ${levelUp.newLevel}`,
         tone: "success",
       }),

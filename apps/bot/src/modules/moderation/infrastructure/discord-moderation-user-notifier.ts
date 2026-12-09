@@ -42,6 +42,7 @@ export class DiscordModerationUserNotifier {
           createPanel({
             body: `A moderation action was recorded in **${escapeMarkdown(guildName)}**.\n\n**Action:** ${notificationActionNames[moderationCase.action]}${duration}\n**Case:** #${moderationCase.caseNumber}\n**Reason:** ${escapeMarkdown(moderationCase.reason)}`,
             footer: "Contact the server's moderation team if you need clarification.",
+            eyebrow: "Moderation",
             title: "Moderation notice",
             tone: moderationCase.action === "untimeout" ? "info" : "warning",
           }),

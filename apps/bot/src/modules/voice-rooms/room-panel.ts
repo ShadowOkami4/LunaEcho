@@ -47,8 +47,13 @@ export function resolveRoomActor(interaction: Interaction<"cached">): RoomActor 
   };
 }
 
-function button(id: string, label: string, style = ButtonStyle.Secondary): ButtonBuilder {
-  return new ButtonBuilder().setCustomId(id).setLabel(label).setStyle(style);
+function button(
+  id: string,
+  label: string,
+  emoji: string,
+  style = ButtonStyle.Secondary,
+): ButtonBuilder {
+  return new ButtonBuilder().setCustomId(id).setEmoji(emoji).setLabel(label).setStyle(style);
 }
 
 function memberPicker(
@@ -66,12 +71,17 @@ export function createRoomPanel(
   actorId: string,
   notice?: string,
 ): PanelOptions {
-  const prefix = notice === undefined || notice === "" ? "" : `> ${notice}\n\n`;
+  const noticeBlock =
+    notice === undefined || notice === ""
+      ? []
+      : [{ content: `> ${notice}`, kind: "text" } as const];
 
   if (info === undefined) {
     return {
-      body: `${prefix}${roomResultMessages["not-in-room"]} Joining a lobby channel opens a room for you.`,
-      title: "Your voice room",
+      blocks: noticeBlock,
+      body: `${roomResultMessages["not-in-room"]} Joining a lobby channel opens a room for you.`,
+      eyebrow: "Voice rooms",
+      title: "You are not in a room",
       tone: "neutral",
     };
   }
@@ -79,43 +89,69 @@ export function createRoomPanel(
   const details = info.details;
   const locked = details?.locked === true;
   const hidden = details?.hidden === true;
-  const summary = [
-    `${prefix}**Owner:** <@${info.room.ownerId}>`,
-    `**Members inside:** ${info.occupantCount} · **Limit:** ${details === undefined || details.userLimit === 0 ? "none" : details.userLimit}`,
-    `**Locked:** ${locked ? "yes" : "no"} · **Hidden:** ${hidden ? "yes" : "no"}`,
+  const limit =
+    details === undefined || details.userLimit === 0 ? "no limit" : `limit ${details.userLimit}`;
+  const owner = info.room.ownerId === actorId;
+  const body = [
+    `Owned by <@${info.room.ownerId}>`,
+    `-# 👥 ${info.occupantCount} inside · ${limit} · ${locked ? "🔒 locked" : "🔓 open"} · ${hidden ? "🙈 hidden" : "👁️ visible"}`,
   ].join("\n");
   const title = details?.name ?? "Voice room";
 
-  if (info.room.ownerId !== actorId) {
+  if (!owner) {
     return {
-      body: summary,
+      blocks: [
+        ...noticeBlock,
+        { kind: "separator" },
+        {
+          accessory: button(roomPanelIds.claim, "Claim", "👑", ButtonStyle.Primary),
+          content:
+            "**Owner gone?**\n-# Once the owner has left, anyone inside can take the room over.",
+          kind: "section",
+        },
+      ],
+      body,
+      eyebrow: "Voice room",
       footer: "Only the owner can change this room.",
       rows: [
         new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
-          button(roomPanelIds.claim, "Claim room", ButtonStyle.Primary),
-          button(roomPanelIds.refresh, "Refresh"),
+          button(roomPanelIds.refresh, "Refresh", "🔄"),
         ),
       ],
       title,
+      tone: "neutral",
     };
   }
 
   return {
-    body: summary,
-    footer: "Changes apply to the room you are in right now.",
-    rows: [
-      new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
-        button(roomPanelIds.rename, "Rename"),
-        button(roomPanelIds.limit, "Member limit"),
-        locked ? button(roomPanelIds.unlock, "Unlock") : button(roomPanelIds.lock, "Lock"),
-        hidden ? button(roomPanelIds.show, "Show") : button(roomPanelIds.hide, "Hide"),
-        button(roomPanelIds.refresh, "Refresh"),
-      ),
-      memberPicker(roomPanelIds.permit, "Allow a member to join…"),
-      memberPicker(roomPanelIds.reject, "Block a member…"),
-      memberPicker(roomPanelIds.kick, "Disconnect a member…"),
-      memberPicker(roomPanelIds.transfer, "Hand the room over to…"),
+    blocks: [
+      ...noticeBlock,
+      { kind: "separator" },
+      { content: "### Room", kind: "text" },
+      {
+        kind: "row",
+        row: new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
+          button(roomPanelIds.rename, "Rename", "✏️"),
+          button(roomPanelIds.limit, "Limit", "👥"),
+          locked
+            ? button(roomPanelIds.unlock, "Unlock", "🔓", ButtonStyle.Success)
+            : button(roomPanelIds.lock, "Lock", "🔒"),
+          hidden
+            ? button(roomPanelIds.show, "Show", "👁️", ButtonStyle.Success)
+            : button(roomPanelIds.hide, "Hide", "🙈"),
+          button(roomPanelIds.refresh, "Refresh", "🔄"),
+        ),
+      },
+      { kind: "separator", divider: false },
+      { content: "### Members", kind: "text" },
+      { kind: "row", row: memberPicker(roomPanelIds.permit, "✅ Let a member join…") },
+      { kind: "row", row: memberPicker(roomPanelIds.reject, "⛔ Block a member…") },
+      { kind: "row", row: memberPicker(roomPanelIds.kick, "👋 Disconnect a member…") },
+      { kind: "row", row: memberPicker(roomPanelIds.transfer, "👑 Hand the room over to…") },
     ],
+    body,
+    eyebrow: "Voice room · yours",
+    footer: "Changes apply to the room you are in right now.",
     title,
     tone: "success",
   };

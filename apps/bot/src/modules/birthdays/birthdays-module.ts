@@ -81,6 +81,7 @@ export function createBirthdayPanel() {
               .setStyle(ButtonStyle.Secondary),
           ),
         ],
+        eyebrow: "Birthdays",
         title: "Birthdays",
       }),
     ],
@@ -148,6 +149,7 @@ class BirthdayPanelHandler implements ComponentInteractionHandler {
 
         await respondWithPanelEphemerally(interaction, {
           body: error.message,
+          eyebrow: "Birthdays",
           title: "Not saved",
           tone: "warning",
         });
@@ -156,6 +158,7 @@ class BirthdayPanelHandler implements ComponentInteractionHandler {
 
       await respondWithPanelEphemerally(interaction, {
         body: `Saved: **${formatBirthday(month, day)}**. Change or remove it here anytime.`,
+        eyebrow: "Birthdays",
         title: "Birthday saved",
         tone: "success",
       });
@@ -174,6 +177,7 @@ class BirthdayPanelHandler implements ComponentInteractionHandler {
           removed === undefined
             ? "You had no birthday saved here."
             : "Your birthday is removed from this server.",
+        eyebrow: "Birthdays",
         title: "Birthday removed",
         tone: "neutral",
       });

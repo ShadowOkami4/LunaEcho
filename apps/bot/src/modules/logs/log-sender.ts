@@ -61,6 +61,7 @@ export class LogSender {
           createPanel({
             body: entry.body,
             footer: `${entry.footer === undefined ? "" : `${entry.footer} · `}<t:${Math.floor(Date.now() / 1_000)}:f>`,
+            eyebrow: `Log · ${category}`,
             title: entry.title,
             tone: entry.tone,
           }),

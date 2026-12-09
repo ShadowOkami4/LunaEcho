@@ -296,6 +296,7 @@ export function createModerationActionCommand(
           logger.info({ rejectionCode: error.code }, "Moderation command rejected");
           await respondWithPanelEphemerally(interaction, {
             body: error.userMessage,
+            eyebrow: "Moderation",
             title: "Action not allowed",
             tone: "warning",
           });
@@ -305,6 +306,7 @@ export function createModerationActionCommand(
         if (error instanceof ModerationActionExecutionError) {
           await respondWithPanelEphemerally(interaction, {
             body: `Discord did not complete the action. Luna recorded it as failed under **case #${error.moderationCase.caseNumber}**. Check the bot's permissions and role position, then try again.`,
+            eyebrow: "Moderation",
             title: "Moderation action failed",
             tone: "danger",
           });
@@ -685,6 +687,7 @@ async function handleCaseLookup(
   await respondWithPanelEphemerally(interaction, {
     body: formatCaseDetails(moderationCase),
     footer: "Case reasons are visible only to moderators using this private command.",
+    eyebrow: "Moderation",
     title: `Moderation case #${moderationCase.caseNumber}`,
   });
 }
@@ -700,6 +703,7 @@ async function handleHistory(
   if (cases.length === 0) {
     await respondWithPanelEphemerally(interaction, {
       body: `${formatUserId(user.id)} has no recorded moderation cases in this server.`,
+      eyebrow: "Moderation",
       title: "No moderation history",
       tone: "neutral",
     });
@@ -725,6 +729,7 @@ async function handleHistoryById(
   if (cases.length === 0) {
     await respondWithPanelEphemerally(interaction, {
       body: `${formatUserId(userId)} has no recorded moderation cases in this server.`,
+      eyebrow: "Moderation",
       title: "No moderation history",
       tone: "neutral",
     });
@@ -744,6 +749,7 @@ async function handleRecent(
   if (cases.length === 0) {
     await respondWithPanelEphemerally(interaction, {
       body: "This server has no recorded moderation cases yet.",
+      eyebrow: "Moderation",
       title: "No recent cases",
       tone: "neutral",
     });
@@ -859,6 +865,7 @@ async function respondWithActionSuccess(
   await respondWithPanelEphemerally(interaction, {
     body: `${resultSummary}\n\n**Case:** #${moderationCase.caseNumber}\n**Action:** ${actionNames[moderationCase.action]}\n**Target:** ${target}${notificationSummary}\n**Reason:** ${escapeMarkdown(moderationCase.reason)}`,
     footer: "Completed and stored in this server's moderation history.",
+    eyebrow: "Moderation",
     title: "Moderation action completed",
     tone: "success",
   });
