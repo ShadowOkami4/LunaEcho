@@ -66,6 +66,8 @@ export async function updatePanel(
 
   await interaction.update({
     allowedMentions: { parse: [] },
+    // A panel that replaces a picture (the rank card) must not keep showing it.
+    attachments: [],
     components: [createPanel(options)],
     flags: MessageFlags.IsComponentsV2,
   });

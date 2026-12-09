@@ -1,6 +1,7 @@
 import {
   EntitlementService,
   createRuntimeEntitlementProvider,
+  toError,
   type AppLogger,
   type ModuleId,
 } from "@lunaecho/core";
@@ -27,6 +28,7 @@ import { ComponentInteractionRegistry } from "../infrastructure/discord/commands
 import { CommandRegistry } from "../infrastructure/discord/commands/command-registry.js";
 import { InteractionDispatcher } from "../infrastructure/discord/commands/interaction-dispatcher.js";
 import { createDiscordClient, DiscordGateway } from "../infrastructure/discord/discord-gateway.js";
+import { syncLunaEmojis } from "../infrastructure/discord/luna-emojis.js";
 import {
   logGatewayIntents,
   resolveGatewayIntents,
@@ -133,6 +135,13 @@ export async function createApplication(
     messageCreateHandlers: modules.flatMap((module) => module.messageHandlers ?? []),
     readyHandlers: [
       ...modules.flatMap((module) => (module.onReady === undefined ? [] : [module.onReady])),
+      // The bot's own emojis; panels use Unicode until they are there.
+      (readyClient) =>
+        syncLunaEmojis(readyClient, logger.child({ component: "discord.emojis" })).catch(
+          (error: unknown) => {
+            logger.warn({ err: toError(error) }, "LunaEcho emojis could not be synced");
+          },
+        ),
       // Tasks such as posting panels need a ready client, so polling and jobs start here.
       () => {
         taskRunner.start();
