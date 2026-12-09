@@ -25,7 +25,11 @@ export type VoiceStateChange = Readonly<{
 }>;
 
 export type VoiceRoomEvent =
-  | Readonly<{ kind: "creation-refused"; reason: "cooldown" | "limit-reached" | "module-off" }>
+  | Readonly<{
+      kind: "creation-refused";
+      /** "member-left": they moved on from the lobby before their room was ready. */
+      reason: "cooldown" | "limit-reached" | "member-left" | "module-off";
+    }>
   | Readonly<{ kind: "moved-to-own-room"; room: VoiceRoom }>
   | Readonly<{ kind: "room-created"; room: VoiceRoom }>
   | Readonly<{ kind: "room-deleted"; channelId: string }>;
@@ -130,26 +134,57 @@ export class VoiceRoomService {
     }
 
     return this.mutex.run(change.guildId, async () => {
+      const { guildId, newChannelId, oldChannelId } = change;
+      const joining = newChannelId !== null && change.isBot !== true;
+      // An owner who steps from their room back into the lobby gets the same room back. Deleting
+      // it first would leave them waiting in the lobby during the creation cooldown.
+      const keepOldRoom =
+        joining &&
+        oldChannelId !== null &&
+        (await this.getRooms(guildId)).get(oldChannelId)?.ownerId === change.userId &&
+        (await this.getLobbies(guildId)).some((lobby) => lobby.channelId === newChannelId);
       const events: VoiceRoomEvent[] = [];
 
-      if (change.oldChannelId !== null) {
-        const deleted = await this.deleteIfEmpty(change.guildId, change.oldChannelId);
-
-        if (deleted) {
-          events.push({ channelId: change.oldChannelId, kind: "room-deleted" });
-        }
+      if (
+        oldChannelId !== null &&
+        !keepOldRoom &&
+        (await this.deleteIfEmpty(guildId, oldChannelId))
+      ) {
+        events.push({ channelId: oldChannelId, kind: "room-deleted" });
       }
 
-      if (change.newChannelId !== null && change.isBot !== true) {
-        const event = await this.handleJoin(change, change.newChannelId);
+      const joined = joining ? await this.handleJoin(change, newChannelId) : undefined;
 
-        if (event !== undefined) {
-          events.push(event);
-        }
+      // The kept room is deleted after all when its owner did not end up back inside it.
+      if (
+        keepOldRoom &&
+        !(joined?.kind === "moved-to-own-room" && joined.room.channelId === oldChannelId) &&
+        (await this.deleteIfEmpty(guildId, oldChannelId))
+      ) {
+        events.push({ channelId: oldChannelId, kind: "room-deleted" });
       }
 
-      return events;
+      return joined === undefined ? events : [...events, joined];
     });
+  }
+
+  /** Whether the member is still in the channel, so a stale event does not pull them back. */
+  private isStillIn(change: VoiceStateChange, channelId: string): boolean {
+    return this.platform.memberChannelId(change.guildId, change.userId) === channelId;
+  }
+
+  /** Moves a member, reporting false instead of failing when they already left voice. */
+  private async tryMove(guildId: string, userId: string, channelId: string): Promise<boolean> {
+    try {
+      await this.platform.moveMember(guildId, userId, channelId);
+      return true;
+    } catch (error) {
+      if (this.platform.memberChannelId(guildId, userId) === null) {
+        return false;
+      }
+
+      throw error;
+    }
   }
 
   /** Forgets a room or lobby channel that was deleted outside LunaEcho. */
@@ -455,7 +490,8 @@ export class VoiceRoomService {
       (candidate) => candidate.channelId === channelId,
     );
 
-    if (lobby === undefined) {
+    // Events queue up per server; by now the member may have hopped on, or left voice.
+    if (lobby === undefined || !this.isStillIn(change, channelId)) {
       return undefined;
     }
 
@@ -470,8 +506,9 @@ export class VoiceRoomService {
     );
 
     if (ownRoom !== undefined) {
-      await this.platform.moveMember(change.guildId, change.userId, ownRoom.channelId);
-      return { kind: "moved-to-own-room", room: ownRoom };
+      return (await this.tryMove(change.guildId, change.userId, ownRoom.channelId))
+        ? { kind: "moved-to-own-room", room: ownRoom }
+        : { kind: "creation-refused", reason: "member-left" };
     }
 
     const cooldownKey = `${change.guildId}:${change.userId}`;
@@ -507,12 +544,22 @@ export class VoiceRoomService {
     rooms.set(roomChannelId, room);
     this.cooldowns.set(cooldownKey, true);
 
+    // Creating the channel takes a moment, so check again before moving: a member who hopped to
+    // another channel meanwhile stays there, and the room they no longer need is removed.
+    let moved: boolean;
+
     try {
-      await this.platform.moveMember(change.guildId, change.userId, roomChannelId);
+      moved =
+        this.isStillIn(change, channelId) &&
+        (await this.tryMove(change.guildId, change.userId, roomChannelId));
     } catch (error) {
-      // The member left the lobby before the move; the new room would stay empty forever.
       await this.deleteIfEmpty(change.guildId, roomChannelId);
       throw error;
+    }
+
+    if (!moved) {
+      await this.deleteIfEmpty(change.guildId, roomChannelId);
+      return { kind: "creation-refused", reason: "member-left" };
     }
 
     return { kind: "room-created", room };

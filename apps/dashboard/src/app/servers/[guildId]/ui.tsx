@@ -47,6 +47,17 @@ const notices: Readonly<Record<string, Readonly<{ text: string; tone: "danger" |
     tone: "success",
   },
   removed: { text: "Removed.", tone: "success" },
+  "giveaway-started": {
+    text: "Started. LunaEcho posts the giveaway within a few seconds.",
+    tone: "success",
+  },
+  "giveaway-ending": {
+    text: "Ending. The winners are announced in a few seconds.",
+    tone: "success",
+  },
+  "giveaway-rerolled": { text: "Drawing new winners in a few seconds.", tone: "success" },
+  "giveaway-cancelled": { text: "Cancelled. Nobody wins this giveaway.", tone: "success" },
+  "giveaway-unchanged": { text: "That giveaway can no longer be changed.", tone: "danger" },
   "ticket-incomplete": {
     text: "Choose and save a ticket channel before posting the panel.",
     tone: "danger",

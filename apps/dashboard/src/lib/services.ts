@@ -19,6 +19,8 @@ import {
   LevelService,
   LogSettingsService,
   StarboardService,
+  TicketTranscriptService,
+  GiveawayService,
   ModerationSettingsService,
   ModuleSettingsService,
   MusicSettingsService,
@@ -41,6 +43,8 @@ export type DashboardServices = Readonly<{
   levels: LevelService;
   logs: LogSettingsService;
   starboard: StarboardService;
+  giveaways: GiveawayService;
+  ticketTranscripts: TicketTranscriptService;
   moderationCases: ModerationActionService;
   moderationSettings: ModerationSettingsService;
   moduleSettings: ModuleSettingsService;
@@ -93,6 +97,8 @@ async function createServices(options: ServiceOptions): Promise<DashboardService
     levels: new LevelService(db),
     logs: new LogSettingsService(db),
     starboard: new StarboardService(db),
+    giveaways: new GiveawayService(db),
+    ticketTranscripts: new TicketTranscriptService(db),
     moderationCases: new ModerationActionService(
       new DrizzleModerationCaseRepository(db),
       pino({ level: "silent" }),

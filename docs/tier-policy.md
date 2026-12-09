@@ -23,15 +23,24 @@ each module adds its own when it is implemented and measured.
 | Music                |         Yes |    No |    Yes |
 | Automation           |         Yes |    No |    Yes |
 | Social Notifications |         Yes |    No |    Yes |
+| Giveaways            |         Yes |    No |    Yes |
 
 Withholding Music, Automation, and Social Notifications from Cloud is a provisional product decision:
 those modules are built, but their cost per server is not measured yet and the least predictable.
+Giveaways are Custom-only by design: entries, member checks when drawing, and a job that ends them
+every 15 seconds cost more than a free server should.
 
 ## Quotas per server
 
-| Quota                   | Self-Hosted         |  Cloud |  Custom |
-| ----------------------- | ------------------- | -----: | ------: |
-| Stored moderation cases | Operator controlled | 12,000 | 120,000 |
+| Quota                     | Self-Hosted         |  Cloud |  Custom |
+| ------------------------- | ------------------- | -----: | ------: |
+| Stored moderation cases   | Operator controlled | 12,000 | 120,000 |
+| Stored ticket transcripts | Operator controlled |      0 |   2,000 |
+
+Cloud stores no full transcripts: closed tickets are still posted to the transcript channel as a
+text file. Custom keeps the newest 2,000 per server, readable and searchable in the dashboard. That
+is a 250 MB budget divided by an **assumed** 125 KB per transcript (a long ticket with up to 1,000
+messages); the size is not measured yet.
 
 When a guild reaches its limit, each new case deletes the oldest one. Case numbers keep counting up
 and are never reused.

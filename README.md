@@ -38,20 +38,22 @@ shuffle, remove, queue, settings` with an optional DJ role ([docs/music.md](docs
 - **Welcome & Onboarding**: welcome and goodbye messages, a welcome DM, autoroles, and a
   verification button
 - **Roles**: self-assignable role menus with buttons or a drop-down
-- **Support & Tickets**: private ticket threads with claim, close, and text transcripts
+- **Support & Tickets**: private ticket threads with claim, close, and text transcripts; Custom
+  also keeps full transcripts to read and search in the dashboard
 - **Levels & Rewards**: message and voice XP, role rewards, `/rank` and leaderboard
 - **Logs**: messages, members, server changes, voice, and moderation cases per channel
 - **Automation**: rules with keyword, join, or schedule triggers, conditions, and actions
 - **Social Notifications**: new YouTube videos (RSS, no key) and Twitch streams (optional app keys)
 - **Utilities**: `/remind` and `/info`
 - **Starboard**: messages that collect enough ⭐ reactions are reposted to a highlights channel
+- **Giveaways** (Custom): timed giveaways with a join button, optional role, and rerolls
 - **Dashboard** with Discord login and a settings page for every module
   ([docs/dashboard.md](docs/dashboard.md))
 - Stress, soak, and live load tests ([docs/testing.md](docs/testing.md))
 - PostgreSQL storage with versioned migrations applied at startup
 - Entitlements and plans resolved in one place, with a private-provider boundary for managed modes
 
-All eleven version 1 modules and the Starboard are implemented. Only Moderation & Safety and Logs are on by default;
+All eleven version 1 modules, the Starboard, and Giveaways are implemented. Only Moderation & Safety and Logs are on by default;
 everything else is switched on per server in the dashboard. Slash commands are kept to six
 (`/info`, `/moderate`, `/music`, `/rank`, `/remind`, `/room`); everything else is configured in the
 dashboard or used through buttons on posted panels.

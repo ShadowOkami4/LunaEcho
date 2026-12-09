@@ -16,8 +16,19 @@ function storedCasesWithin(budgetBytes: number): number {
   return Math.floor(budgetBytes / bytesPerStoredModerationCase / 1_000) * 1_000;
 }
 
+/**
+ * Assumed size of one stored transcript, not yet measured: about 150 messages of 400 characters
+ * with their JSON keys, plus the search text. Long tickets are capped at 1,000 messages.
+ */
+const bytesPerStoredTicketTranscript = 125_000;
+
+function storedTranscriptsWithin(budgetBytes: number): number {
+  return Math.floor(budgetBytes / bytesPerStoredTicketTranscript / 100) * 100;
+}
+
 const unlimitedQuotas = {
   "stored-moderation-cases-per-guild": null,
+  "stored-ticket-transcripts-per-guild": null,
 } satisfies Readonly<Record<QuotaKey, QuotaLimit>>;
 
 /**
@@ -52,6 +63,8 @@ export const planCatalog = {
     id: "cloud",
     quotas: {
       "stored-moderation-cases-per-guild": storedCasesWithin(10 * megabyte),
+      // Full transcripts are a Custom feature; Cloud still posts the text file to a channel.
+      "stored-ticket-transcripts-per-guild": 0,
     },
   },
   custom: {
@@ -59,6 +72,7 @@ export const planCatalog = {
     id: "custom",
     quotas: {
       "stored-moderation-cases-per-guild": storedCasesWithin(100 * megabyte),
+      "stored-ticket-transcripts-per-guild": storedTranscriptsWithin(250 * megabyte),
     },
   },
 } as const satisfies Readonly<Record<PlanId, PlanPolicy>>;

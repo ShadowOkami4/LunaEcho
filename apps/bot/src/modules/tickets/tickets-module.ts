@@ -1,6 +1,12 @@
 import { toError, type AppLogger } from "@lunaecho/core";
 import type { LunaDatabase } from "@lunaecho/db";
-import { maximumTicketTopicLength, TicketService, type Ticket } from "@lunaecho/modules";
+import {
+  maximumTicketTopicLength,
+  TicketService,
+  TicketTranscriptService,
+  type Ticket,
+  type TranscriptMessage as FullTranscriptMessage,
+} from "@lunaecho/modules";
 import {
   ActionRowBuilder,
   AttachmentBuilder,
@@ -63,7 +69,7 @@ function ticketControls(claimedBy: string | null) {
   );
 }
 
-async function collectTranscript(thread: ThreadChannel): Promise<TranscriptMessage[]> {
+async function collectTranscript(thread: ThreadChannel): Promise<FullTranscriptMessage[]> {
   const collected: Message[] = [];
   let before: string | undefined;
 
@@ -82,11 +88,24 @@ async function collectTranscript(thread: ThreadChannel): Promise<TranscriptMessa
   }
 
   return collected.reverse().map((message) => ({
-    attachments: message.attachments.map((attachment) => attachment.url),
-    authorName: message.author.username,
+    attachments: message.attachments.map((attachment) => ({
+      contentType: attachment.contentType,
+      name: attachment.name,
+      url: attachment.url,
+    })),
+    authorId: message.author.id,
+    authorName: message.member?.displayName ?? message.author.displayName,
     bot: message.author.bot,
     content: message.content,
     createdAt: message.createdAt,
+  }));
+}
+
+/** The text file posted to the transcript channel lists attachments by link. */
+function toTextTranscript(messages: readonly FullTranscriptMessage[]): TranscriptMessage[] {
+  return messages.map((message) => ({
+    ...message,
+    attachments: message.attachments.map((attachment) => attachment.url),
   }));
 }
 
@@ -98,6 +117,9 @@ class TicketHandler implements ComponentInteractionHandler {
     private readonly tickets: TicketService,
     private readonly client: Client,
     private readonly logger: AppLogger,
+    private readonly transcripts: TicketTranscriptService,
+    /** How many full transcripts the plan keeps per server: 0 none, null no limit. */
+    private readonly transcriptLimit: (guildId: string) => Promise<number | null>,
   ) {}
 
   public async handle(interaction: RoutedComponentInteraction): Promise<void> {
@@ -381,34 +403,59 @@ class TicketHandler implements ComponentInteractionHandler {
 
     try {
       const settings = await this.tickets.getSettings(ticket.guildId);
-      const target =
+      const limit = await this.transcriptLimit(ticket.guildId);
+      const channel =
         settings.transcriptChannelId === null
           ? undefined
           : this.client.channels.cache.get(settings.transcriptChannelId);
+      const target = channel?.isSendable() === true ? channel : undefined;
 
-      if (target?.isSendable() === true) {
+      // Reading up to 1,000 messages is the expensive part, so it only happens when needed.
+      if (target !== undefined || limit !== 0) {
         const messages = await collectTranscript(thread);
-        await target.send({
-          allowedMentions: { parse: [] },
-          content: [
-            `**Ticket #${ticket.number}** closed by <@${ticket.closedBy ?? ""}>`,
-            `Opened by <@${ticket.openerId}> · ${messages.length} messages · <#${thread.id}>`,
-            ...(ticket.closeReason === null ? [] : [`Reason: ${ticket.closeReason}`]),
-          ].join("\n"),
-          files: [
-            new AttachmentBuilder(
-              Buffer.from(formatTranscript(ticket, thread.guild.name, messages), "utf8"),
-              {
-                name: `ticket-${ticket.number}.txt`,
-              },
-            ),
-          ],
-        });
+
+        if (limit !== 0) {
+          await this.transcripts.save(
+            {
+              closeReason: ticket.closeReason,
+              closedAt: new Date(),
+              closedBy: ticket.closedBy,
+              guildId: ticket.guildId,
+              messages,
+              openedAt: ticket.createdAt,
+              openerId: ticket.openerId,
+              ticketId: ticket.id,
+              ticketNumber: ticket.number,
+              topic: ticket.topic,
+            },
+            limit,
+          );
+        }
+
+        if (target !== undefined) {
+          await target.send({
+            allowedMentions: { parse: [] },
+            content: [
+              `**Ticket #${ticket.number}** closed by <@${ticket.closedBy ?? ""}>`,
+              `Opened by <@${ticket.openerId}> · ${messages.length} messages · <#${thread.id}>`,
+              ...(ticket.closeReason === null ? [] : [`Reason: ${ticket.closeReason}`]),
+            ].join("\n"),
+            files: [
+              new AttachmentBuilder(
+                Buffer.from(
+                  formatTranscript(ticket, thread.guild.name, toTextTranscript(messages)),
+                  "utf8",
+                ),
+                { name: `ticket-${ticket.number}.txt` },
+              ),
+            ],
+          });
+        }
       }
     } catch (error) {
       this.logger.warn(
         { err: toError(error), guildId: ticket.guildId },
-        "Could not post a ticket transcript",
+        "Could not save or post a ticket transcript",
       );
     }
 
@@ -421,7 +468,15 @@ export function createTicketsModule(context: ModuleContext, database: LunaDataba
   const tickets = new TicketService(database);
 
   return {
-    components: [new TicketHandler(tickets, context.client, logger)],
+    components: [
+      new TicketHandler(
+        tickets,
+        context.client,
+        logger,
+        new TicketTranscriptService(database),
+        (guildId) => context.entitlements.getQuota(guildId, "stored-ticket-transcripts-per-guild"),
+      ),
+    ],
     invalidate: (guildId) => {
       tickets.invalidate(guildId);
     },

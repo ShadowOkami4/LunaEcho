@@ -249,3 +249,5 @@ export * from "./tables/social.js";
 export * from "./tables/welcome-cards.js";
 export * from "./tables/custom-bots.js";
 export * from "./tables/starboard.js";
+export * from "./tables/ticket-transcripts.js";
+export * from "./tables/giveaways.js";
