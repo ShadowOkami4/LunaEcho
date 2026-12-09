@@ -30,7 +30,14 @@ export function createDiscordClient(intents: readonly GatewayIntentBits[]): Clie
   return new Client({
     ...createDiscordCacheOptions(),
     intents: [...intents],
-    partials: [Partials.Message, Partials.Channel, Partials.GuildMember, Partials.User],
+    // Reactions arrive for messages the bot never cached, so the starboard needs them partial.
+    partials: [
+      Partials.Message,
+      Partials.Channel,
+      Partials.GuildMember,
+      Partials.Reaction,
+      Partials.User,
+    ],
   });
 }
 

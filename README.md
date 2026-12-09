@@ -44,13 +44,14 @@ shuffle, remove, queue, settings` with an optional DJ role ([docs/music.md](docs
 - **Automation**: rules with keyword, join, or schedule triggers, conditions, and actions
 - **Social Notifications**: new YouTube videos (RSS, no key) and Twitch streams (optional app keys)
 - **Utilities**: `/remind` and `/info`
+- **Starboard**: messages that collect enough ⭐ reactions are reposted to a highlights channel
 - **Dashboard** with Discord login and a settings page for every module
   ([docs/dashboard.md](docs/dashboard.md))
 - Stress, soak, and live load tests ([docs/testing.md](docs/testing.md))
 - PostgreSQL storage with versioned migrations applied at startup
 - Entitlements and plans resolved in one place, with a private-provider boundary for managed modes
 
-All eleven version 1 modules are implemented. Only Moderation & Safety and Logs are on by default;
+All eleven version 1 modules and the Starboard are implemented. Only Moderation & Safety and Logs are on by default;
 everything else is switched on per server in the dashboard. Slash commands are kept to six
 (`/info`, `/moderate`, `/music`, `/rank`, `/remind`, `/room`); everything else is configured in the
 dashboard or used through buttons on posted panels.

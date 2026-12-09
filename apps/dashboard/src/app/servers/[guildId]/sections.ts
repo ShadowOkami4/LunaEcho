@@ -76,6 +76,13 @@ export const sectionGroups: readonly SectionGroup[] = [
         label: "Levels",
         moduleId: "levels",
       },
+      {
+        description: "A highlights channel for messages that collect enough stars.",
+        href: "/starboard",
+        icon: "stars",
+        label: "Starboard",
+        moduleId: "starboard",
+      },
     ],
   },
   {

@@ -33,6 +33,7 @@ const cloudCapabilities = [
   "voice-rooms",
   "logs",
   "utilities",
+  "starboard",
 ] as const satisfies readonly Capability[];
 
 /**

@@ -47,6 +47,7 @@ export async function resolveGatewayIntents(
     intents: [
       GatewayIntentBits.Guilds,
       GatewayIntentBits.GuildMessages,
+      GatewayIntentBits.GuildMessageReactions,
       GatewayIntentBits.GuildVoiceStates,
       GatewayIntentBits.GuildModeration,
       ...(members ? [GatewayIntentBits.GuildMembers] : []),

@@ -41,6 +41,7 @@ import { createModerationModule } from "../modules/moderation/moderation-module.
 import { createMusicModule } from "../modules/music/music-module.js";
 import { createRolesModule } from "../modules/roles/roles-module.js";
 import { createSocialModule } from "../modules/social/social-module.js";
+import { createStarboardModule } from "../modules/starboard/starboard-module.js";
 import { createSystemModule } from "../modules/system/system-module.js";
 import { createTicketsModule } from "../modules/tickets/tickets-module.js";
 import { createUtilitiesModule } from "../modules/utilities/utilities-module.js";
@@ -93,6 +94,7 @@ export async function createApplication(
     createTicketsModule(context, database.db),
     createAutomationModule(context, database.db),
     createSocialModule(context, database.db, config),
+    createStarboardModule(context, database.db),
     createLogsModule(context, database.db, moderation.actions, (channelId) =>
       voiceRooms.voiceRooms.isManagedRoom(channelId),
     ),

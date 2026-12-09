@@ -19,6 +19,7 @@ each module adds its own when it is implemented and measured.
 | Voice Rooms          |         Yes |   Yes |    Yes |
 | Logs                 |         Yes |   Yes |    Yes |
 | Utilities            |         Yes |   Yes |    Yes |
+| Starboard            |         Yes |   Yes |    Yes |
 | Music                |         Yes |    No |    Yes |
 | Automation           |         Yes |    No |    Yes |
 | Social Notifications |         Yes |    No |    Yes |
