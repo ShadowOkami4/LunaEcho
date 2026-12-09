@@ -1,10 +1,15 @@
-import { voiceRoomLobbies, voiceRooms, type LunaDatabase } from "@lunaecho/db";
+import { voiceRoomLobbies, voiceRoomRefusals, voiceRooms, type LunaDatabase } from "@lunaecho/db";
 import { and, asc, count, eq, sql } from "drizzle-orm";
 
+import {
+  isRefusalReason,
+  type VoiceRoomRefusal,
+  type VoiceRoomRefusalStore,
+} from "./voice-room-refusals.js";
 import type { SaveLobbyResult, VoiceRoomRepository } from "./voice-room-repository.js";
 import type { VoiceRoom, VoiceRoomLobby } from "./voice-room.js";
 
-export class DrizzleVoiceRoomRepository implements VoiceRoomRepository {
+export class DrizzleVoiceRoomRepository implements VoiceRoomRepository, VoiceRoomRefusalStore {
   public constructor(private readonly database: LunaDatabase) {}
 
   public async createRoom(room: VoiceRoom): Promise<void> {
@@ -79,6 +84,30 @@ export class DrizzleVoiceRoomRepository implements VoiceRoomRepository {
       await transaction.insert(voiceRoomLobbies).values(lobby);
       return "created";
     });
+  }
+
+  public async lastRefusal(guildId: string): Promise<VoiceRoomRefusal | undefined> {
+    const [row] = await this.database
+      .select()
+      .from(voiceRoomRefusals)
+      .where(eq(voiceRoomRefusals.guildId, guildId));
+
+    // A reason written by a newer bot version is left out rather than shown wrong.
+    return row === undefined || !isRefusalReason(row.reason)
+      ? undefined
+      : { ...row, reason: row.reason };
+  }
+
+  public async saveRefusal(refusal: VoiceRoomRefusal): Promise<void> {
+    const values = {
+      missingPermissions: [...refusal.missingPermissions],
+      reason: refusal.reason,
+      refusedAt: refusal.refusedAt,
+    };
+    await this.database
+      .insert(voiceRoomRefusals)
+      .values({ ...values, guildId: refusal.guildId })
+      .onConflictDoUpdate({ set: values, target: voiceRoomRefusals.guildId });
   }
 
   public async setRoomOwner(channelId: string, ownerId: string): Promise<void> {

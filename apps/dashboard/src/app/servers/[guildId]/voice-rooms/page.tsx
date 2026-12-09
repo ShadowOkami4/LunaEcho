@@ -1,14 +1,75 @@
 import {
   defaultRoomNameTemplate,
+  describeRefusal,
+  lobbyHealth,
   maximumLobbiesPerGuild,
   maximumRoomUserLimit,
+  permissionLabel,
+  type LobbyHealth,
 } from "@lunaecho/modules";
 
+import { Icon } from "@/components/icon";
 import { channelTypes } from "@/lib/discord";
+import { since } from "@/lib/since";
 import { workspaceFor } from "@/lib/workspace";
 
 import { removeVoiceLobby, saveVoiceLobby } from "../actions";
-import { Button, Card, HiddenGuild, inputClass, ListItem, Notice } from "../ui";
+import { Button, Card, Chip, HiddenGuild, inputClass, ListItem, Notice } from "../ui";
+
+const warningClass =
+  "flex items-start gap-2 rounded-m3-md bg-danger-container px-3 py-2 text-sm text-on-danger-container";
+
+/** Why rooms from one lobby may not open, in words a server admin can act on. */
+function LobbyStatus({
+  channelName,
+  health,
+}: Readonly<{ channelName: ReadonlyMap<string, string>; health: LobbyHealth | undefined }>) {
+  if (health === undefined) {
+    return (
+      <span className="block text-xs text-faint">
+        LunaEcho could not check its permissions here right now.
+      </span>
+    );
+  }
+
+  const healthy = health.canSeeLobby && health.missingRequired.length === 0;
+
+  return (
+    <span className="flex flex-col gap-2">
+      {!health.canSeeLobby && (
+        <span role="alert" className={warningClass}>
+          <Icon name="visibilityOff" className="mt-0.5 size-4 shrink-0" />
+          <span>
+            LunaEcho can&apos;t see this channel, so nobody who joins it gets a room. Give LunaEcho
+            View Channel on the lobby, or pick a lobby it can see.
+          </span>
+        </span>
+      )}
+      {health.missingRequired.length > 0 && (
+        <span role="alert" className={warningClass}>
+          <Icon name="error" className="mt-0.5 size-4 shrink-0" />
+          <span>
+            Rooms can&apos;t open: LunaEcho lacks{" "}
+            {health.missingRequired.map(permissionLabel).join(", ")} in{" "}
+            {categoryLabel(health.categoryId, channelName)}.
+          </span>
+        </span>
+      )}
+      <span className="flex flex-wrap gap-2">
+        {healthy && (
+          <Chip icon="checkCircle" tone="success">
+            Ready
+          </Chip>
+        )}
+        {health.missingOptional.length > 0 && (
+          <Chip icon="info">
+            Owners won&apos;t get {health.missingOptional.map(permissionLabel).join(" or ")}
+          </Chip>
+        )}
+      </span>
+    </span>
+  );
+}
 
 export const dynamic = "force-dynamic";
 
@@ -20,10 +81,13 @@ export default async function VoiceRoomsPage({
   searchParams: Promise<{ notice?: string }>;
 }>) {
   const { app, discord, guildId, scope } = await workspaceFor(params);
-  const [lobbies, rooms, channels] = await Promise.all([
+  const [lobbies, rooms, channels, botContext, refusal] = await Promise.all([
     app.voiceRooms.listLobbies(guildId),
     app.voiceRooms.listRooms(guildId),
     discord.channels(),
+    // The page still works when Discord will not say; the status then says it is unknown.
+    discord.botContext().catch(() => undefined),
+    app.voiceRooms.lastRefusal(guildId),
   ]);
   const channelName = new Map(channels.map((channel) => [channel.id, channel.name]));
   const lobbyIds = new Set(lobbies.map((lobby) => lobby.channelId));
@@ -33,6 +97,13 @@ export default async function VoiceRoomsPage({
       channel.type === channelTypes.voice && !lobbyIds.has(channel.id) && !roomIds.has(channel.id),
   );
   const categories = channels.filter((channel) => channel.type === channelTypes.category);
+  const now = Date.now();
+  const healthOf = new Map(
+    lobbies.map((lobby) => [
+      lobby.channelId,
+      botContext === undefined ? undefined : lobbyHealth(botContext, lobby, channels),
+    ]),
+  );
 
   return (
     <div className="flex flex-col gap-4">
@@ -41,7 +112,7 @@ export default async function VoiceRoomsPage({
       <Card
         icon="headphones"
         title="Lobbies"
-        description={`Joining a lobby opens a private room for that member. LunaEcho needs Manage Channels, Manage Permissions, Move Members, and Connect in the lobby's category. ${lobbies.length}/${maximumLobbiesPerGuild} lobbies · ${rooms.length} rooms open now.`}
+        description={`Joining a lobby opens a private room for that member. LunaEcho needs View Channel, Connect, Manage Channels, Manage Permissions, and Move Members in the lobby's category. ${lobbies.length}/${maximumLobbiesPerGuild} lobbies · ${rooms.length} rooms open now.`}
       >
         {lobbies.length === 0 ? (
           <p className="text-sm text-muted">No lobbies yet. Pick a voice channel below.</p>
@@ -53,13 +124,16 @@ export default async function VoiceRoomsPage({
                 icon="headphones"
                 title={channelName.get(lobby.channelId) ?? lobby.channelId}
                 supporting={
-                  <>
-                    Room name “{lobby.nameTemplate}” · limit{" "}
-                    {lobby.userLimit === 0 ? "none" : lobby.userLimit} · category{" "}
-                    {lobby.categoryId === null
-                      ? "same as lobby"
-                      : (channelName.get(lobby.categoryId) ?? lobby.categoryId)}
-                  </>
+                  <span className="flex flex-col gap-2">
+                    <span>
+                      Room name “{lobby.nameTemplate}” · limit{" "}
+                      {lobby.userLimit === 0 ? "none" : lobby.userLimit} · category{" "}
+                      {lobby.categoryId === null
+                        ? "same as lobby"
+                        : (channelName.get(lobby.categoryId) ?? lobby.categoryId)}
+                    </span>
+                    <LobbyStatus channelName={channelName} health={healthOf.get(lobby.channelId)} />
+                  </span>
                 }
               >
                 <form action={removeVoiceLobby}>
@@ -72,6 +146,26 @@ export default async function VoiceRoomsPage({
               </ListItem>
             ))}
           </ul>
+        )}
+      </Card>
+
+      <Card
+        icon="history"
+        title="Last room not opened"
+        description="The most recent reason LunaEcho did not open a room on this server. It updates at most once a minute."
+      >
+        {refusal === undefined ? (
+          <p className="text-sm text-muted">No room has been refused yet.</p>
+        ) : (
+          <p className="flex items-start gap-2 text-sm">
+            <Icon name="info" className="mt-0.5 size-4 shrink-0 text-muted" />
+            <span>
+              {describeRefusal(refusal)}{" "}
+              <time dateTime={refusal.refusedAt.toISOString()} className="text-faint">
+                {since(refusal.refusedAt, now)}
+              </time>
+            </span>
+          </p>
         )}
       </Card>
 
@@ -131,4 +225,13 @@ export default async function VoiceRoomsPage({
       </Card>
     </div>
   );
+}
+
+function categoryLabel(
+  categoryId: string | null,
+  channelName: ReadonlyMap<string, string>,
+): string {
+  return categoryId === null
+    ? "the server (rooms open outside any category)"
+    : `the ${channelName.get(categoryId) ?? categoryId} category`;
 }

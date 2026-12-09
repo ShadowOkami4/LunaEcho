@@ -1,5 +1,5 @@
 import type { AppLogger } from "@lunaecho/core";
-import type { VoiceRoomService } from "@lunaecho/modules";
+import type { VoiceRoomRefusalRecorder, VoiceRoomService } from "@lunaecho/modules";
 
 import { listen, type AnyEventListener } from "../../infrastructure/discord/bot-module.js";
 
@@ -8,6 +8,7 @@ export function createVoiceRoomListeners(
   service: VoiceRoomService,
   logger: AppLogger,
   loadTestBotIds: ReadonlySet<string>,
+  refusals: Pick<VoiceRoomRefusalRecorder, "record">,
 ): readonly AnyEventListener[] {
   const lastWarned = new Map<string, number>();
   /** Once per server every ten minutes, so a busy lobby does not flood the log. */
@@ -37,6 +38,13 @@ export function createVoiceRoomListeners(
       });
 
       for (const event of events) {
+        if (event.kind === "creation-refused") {
+          // Shown on the dashboard; a failed write must not stop the voice event.
+          await refusals.record(newState.guild.id, event).catch((error: unknown) => {
+            logger.warn({ error, guildId: newState.guild.id }, "Voice room refusal not recorded");
+          });
+        }
+
         if (event.kind === "creation-refused" && event.reason === "missing-permissions") {
           warnMissing(newState.guild.id, event.missing);
         } else {

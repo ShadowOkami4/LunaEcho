@@ -1,5 +1,7 @@
 import "server-only";
 
+import type { BotGuildContext } from "@lunaecho/modules";
+
 import { env } from "./env";
 import { promiseCache, shared } from "./shared-request";
 import { permissions } from "./permissions";
@@ -32,6 +34,13 @@ export type DiscordChannel = Readonly<{
   id: string;
   name: string;
   parent_id?: string | null;
+  /** Type 0 overwrites a role, type 1 a member. */
+  permission_overwrites?: readonly Readonly<{
+    allow: string;
+    deny: string;
+    id: string;
+    type: number;
+  }>[];
   position: number;
   type: number;
 }>;
@@ -200,6 +209,46 @@ export function fetchGuildRoles(
       .filter((role) => role.id !== guildId && !role.managed)
       .sort((left, right) => right.position - left.position),
   );
+}
+
+const botUserCache = promiseCache<string>(3_600_000, 100);
+
+/** The bot's own user id, which never changes for a token. */
+function fetchBotUserId(identity: BotIdentity): Promise<string> {
+  return shared(
+    botUserCache,
+    identity.key,
+    async () => (await request<DiscordUser>("/users/@me", bot(identity))).id,
+  );
+}
+
+const botContextCache = promiseCache<BotGuildContext>(30_000, 1_000);
+
+/**
+ * What the permission checks need about the bot in one server: the owner, every role with its
+ * permissions (@everyone included), and the bot's own roles.
+ */
+export function fetchBotGuildContext(
+  guildId: string,
+  identity: BotIdentity = officialBot(),
+): Promise<BotGuildContext> {
+  return shared(botContextCache, `${identity.key}:${guildId}`, async () => {
+    const botUserId = await fetchBotUserId(identity);
+    const [guild, member] = await Promise.all([
+      request<{ owner_id: string; roles: { id: string; permissions: string }[] }>(
+        `/guilds/${guildId}`,
+        bot(identity),
+      ),
+      request<{ roles: string[] }>(`/guilds/${guildId}/members/${botUserId}`, bot(identity)),
+    ]);
+    return {
+      botRoleIds: member.roles,
+      botUserId,
+      guildId,
+      ownerId: guild.owner_id,
+      roles: guild.roles.map((role) => ({ id: role.id, permissions: role.permissions })),
+    };
+  });
 }
 
 const botPermissions = [

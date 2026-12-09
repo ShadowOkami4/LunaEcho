@@ -3,13 +3,14 @@ import "server-only";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 
-import type { CustomBot } from "@lunaecho/modules";
+import type { BotGuildContext, CustomBot } from "@lunaecho/modules";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { z } from "zod";
 
 import { listManageableGuilds, requireSession, type ManageableGuild } from "./access";
 import {
+  fetchBotGuildContext,
   fetchGuildChannels,
   fetchGuildRoles,
   type BotIdentity,
@@ -32,6 +33,8 @@ export type Workspace = Readonly<{
   customBot: CustomBot | undefined;
   /** Channels and roles as this scope's bot sees them. */
   discord: Readonly<{
+    /** The bot's roles and the server's owner, for working out the bot's permissions. */
+    botContext(): Promise<BotGuildContext>;
     channels(): Promise<readonly DiscordChannel[]>;
     roles(): Promise<readonly DiscordRole[]>;
   }>;
@@ -141,6 +144,7 @@ async function loadWorkspace(guildId: string, botId: string | undefined): Promis
       base: scopeBase(scope),
       customBot: undefined,
       discord: {
+        botContext: () => fetchBotGuildContext(guildId),
         channels: () => fetchGuildChannels(guildId),
         roles: () => fetchGuildRoles(guildId),
       },
@@ -164,6 +168,7 @@ async function loadWorkspace(guildId: string, botId: string | undefined): Promis
     base: scopeBase(scope),
     customBot: bot,
     discord: {
+      botContext: () => fetchBotGuildContext(guildId, identity),
       channels: () => fetchGuildChannels(guildId, identity),
       roles: () => fetchGuildRoles(guildId, identity),
     },
