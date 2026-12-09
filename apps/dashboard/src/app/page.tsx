@@ -1,4 +1,4 @@
-import { moduleCatalog, planCatalog } from "@lunaecho/core";
+import { lunaEchoVersion, moduleCatalog, planCatalog } from "@lunaecho/core";
 import Image from "next/image";
 import { redirect } from "next/navigation";
 import type { CSSProperties } from "react";
@@ -226,7 +226,7 @@ export default async function HomePage({
         <div className="flex flex-col items-start">
           <span className="rise inline-flex items-center gap-2 rounded-full bg-on-surface/5 py-1.5 pr-3.5 pl-1.5 text-sm font-medium text-muted shadow-edge">
             <span className="bg-gradient rounded-full px-2 py-0.5 text-xs font-bold text-on-primary">
-              1.0
+              {lunaEchoVersion}
             </span>
             Cloud and Custom are live
           </span>

@@ -53,15 +53,17 @@ Build both images locally, tag them, and stream them to the server; the server n
 to the repository:
 
 ```bash
-docker build --target bot -t lunaecho-bot:latest .
-docker build --target dashboard -t lunaecho-dashboard:latest .
+TAG=cloud-20261003-1   # a new dated tag per deploy
+STAMP="--build-arg LUNA_BUILD_TAG=$TAG --build-arg LUNA_BUILD_COMMIT=$(git rev-parse --short HEAD) --build-arg LUNA_BUILD_DATE=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+docker build $STAMP --target bot -t lunaecho-bot:latest -t lunaecho-bot:$TAG .
+docker build $STAMP --target dashboard -t lunaecho-dashboard:latest -t lunaecho-dashboard:$TAG .
 docker save lunaecho-bot:latest lunaecho-dashboard:latest | gzip -1 \
   | ssh <user>@<server> "gunzip | docker load"
 ssh <user>@<server> "cd ~/lunaecho-cloud && docker compose up -d"
 ```
 
-Tag a dated version as well (for example `cloud-20261003-1`) so a bad update can be rolled back
-by setting `LUNAECHO_VERSION` in `.env`.
+The dated tag lets a bad update be rolled back by setting `LUNAECHO_VERSION` in `.env`. The
+build arguments stamp the tag, commit and build time into the image; `/info bot` shows them.
 
 ## Custom
 

@@ -44,3 +44,4 @@ export {
 export { runtimeModeNames, runtimeModes, type RuntimeMode } from "./runtime/runtime-mode.js";
 export type { Clock } from "./time/clock.js";
 export { loadNearestEnvFile } from "./environment/load-env-file.js";
+export { lunaEchoVersion } from "./version.js";

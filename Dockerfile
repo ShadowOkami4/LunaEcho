@@ -28,6 +28,11 @@ RUN npm ci --omit=dev --ignore-scripts && npm cache clean --force
 
 FROM base AS runtime
 ENV NODE_ENV=production
+# Which build this is, for /info: docker build --build-arg LUNA_BUILD_TAG=... (see docs/deployment.md).
+ARG LUNA_BUILD_TAG=unknown
+ARG LUNA_BUILD_COMMIT=unknown
+ARG LUNA_BUILD_DATE=unknown
+ENV LUNA_BUILD_TAG=$LUNA_BUILD_TAG LUNA_BUILD_COMMIT=$LUNA_BUILD_COMMIT LUNA_BUILD_DATE=$LUNA_BUILD_DATE
 COPY --from=runtime-dependencies /app/node_modules ./node_modules
 COPY --from=build /app/package.json ./
 COPY --from=build /app/packages/core/package.json packages/core/
