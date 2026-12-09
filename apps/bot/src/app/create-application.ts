@@ -35,6 +35,7 @@ import { BotTaskRunner } from "../infrastructure/tasks/bot-task-runner.js";
 import { PeriodicJob } from "../infrastructure/tasks/periodic-job.js";
 import { createAutomationModule } from "../modules/automation/automation-module.js";
 import { createCommandDefinitions } from "../modules/command-definitions.js";
+import { createBirthdaysModule } from "../modules/birthdays/birthdays-module.js";
 import { createGiveawaysModule } from "../modules/giveaways/giveaways-module.js";
 import { createLevelsModule } from "../modules/levels/levels-module.js";
 import { createLogsModule } from "../modules/logs/logs-module.js";
@@ -98,6 +99,7 @@ export async function createApplication(
     createSocialModule(context, database.db, config),
     createStarboardModule(context, database.db),
     createGiveawaysModule(context, database.db),
+    createBirthdaysModule(context, database.db),
     createLogsModule(context, database.db, moderation.actions, (channelId) =>
       voiceRooms.voiceRooms.isManagedRoom(channelId),
     ),

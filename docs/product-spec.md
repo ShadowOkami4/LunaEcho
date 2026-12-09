@@ -56,6 +56,7 @@ server may use. Custom server-size brackets belong inside billing; they are not 
 | 11  | Utilities            | `utilities`            | Server and user information, polls, reminders, and general Discord tools           |
 | 12  | Starboard            | `starboard`            | Reposts messages that collect enough star reactions to a highlights channel        |
 | 13  | Giveaways            | `giveaways`            | Timed giveaways with a join button, role requirements, random winners, and rerolls |
+| 14  | Birthdays            | `birthdays`            | Birthday announcements in the server's time zone and a role for the day            |
 
 New modules can be added later without turning LunaEcho into separate bots.
 

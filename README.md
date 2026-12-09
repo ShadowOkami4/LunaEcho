@@ -47,13 +47,15 @@ shuffle, remove, queue, settings` with an optional DJ role ([docs/music.md](docs
 - **Utilities**: `/remind` and `/info`
 - **Starboard**: messages that collect enough ⭐ reactions are reposted to a highlights channel
 - **Giveaways** (Custom): timed giveaways with a join button, optional role, and rerolls
+- **Birthdays**: members save day and month; announced in the server's time zone with a role for
+  the day
 - **Dashboard** with Discord login and a settings page for every module
   ([docs/dashboard.md](docs/dashboard.md))
 - Stress, soak, and live load tests ([docs/testing.md](docs/testing.md))
 - PostgreSQL storage with versioned migrations applied at startup
 - Entitlements and plans resolved in one place, with a private-provider boundary for managed modes
 
-All eleven version 1 modules, the Starboard, and Giveaways are implemented. Only Moderation & Safety and Logs are on by default;
+All eleven version 1 modules, the Starboard, Giveaways, and Birthdays are implemented. Only Moderation & Safety and Logs are on by default;
 everything else is switched on per server in the dashboard. Slash commands are kept to six
 (`/info`, `/moderate`, `/music`, `/rank`, `/remind`, `/room`); everything else is configured in the
 dashboard or used through buttons on posted panels.
@@ -96,8 +98,9 @@ npm run dashboard:start     # the dashboard as a fast production build
 
 The Discord application needs the **Message Content Intent**. The bot role needs **View Channels**,
 **Read Message History**, **Manage Messages**, **Moderate Members**, **Kick Members**, and **Ban
-Members** for moderation, **Manage Channels** and **Move Members** for voice rooms, and **Connect**
-and **Speak** for music. It must sit above the members it moderates.
+Members** for moderation, **Manage Channels**, **Manage Permissions**, **Move Members**, and
+**Connect** for voice rooms (room owners get **Priority Speaker** and **Video** only if the bot has
+them), **Manage Roles** for birthday roles, and **Connect** and **Speak** for music. It must sit above the members it moderates.
 
 > `npm run commands:deploy -- --global` replaces the application's global commands. When `.env`
 > holds the token of a bot that is already public, deploy to the test server only.

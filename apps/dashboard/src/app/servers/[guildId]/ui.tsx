@@ -47,6 +47,10 @@ const notices: Readonly<Record<string, Readonly<{ text: string; tone: "danger" |
     tone: "success",
   },
   removed: { text: "Removed.", tone: "success" },
+  "birthday-incomplete": {
+    text: "Choose and save a panel channel before posting the panel.",
+    tone: "danger",
+  },
   "giveaway-started": {
     text: "Started. LunaEcho posts the giveaway within a few seconds.",
     tone: "success",

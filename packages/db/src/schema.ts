@@ -251,3 +251,4 @@ export * from "./tables/custom-bots.js";
 export * from "./tables/starboard.js";
 export * from "./tables/ticket-transcripts.js";
 export * from "./tables/giveaways.js";
+export * from "./tables/birthdays.js";

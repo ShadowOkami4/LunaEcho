@@ -90,7 +90,7 @@ describe("ModuleSettingsService", () => {
     await service.setEnabled("guild-1", "moderation", false, "admin-1");
 
     const states = await service.getStates("guild-1");
-    expect(states).toHaveLength(13);
+    expect(states).toHaveLength(14);
     expect(states.find((state) => state.module.id === "moderation")?.enabled).toBe(false);
   });
 

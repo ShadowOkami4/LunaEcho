@@ -21,6 +21,7 @@ describe("planCatalog", () => {
     expect(policy.capabilities).not.toContain("automation");
     expect(policy.capabilities).not.toContain("social-notifications");
     expect(policy.capabilities).not.toContain("giveaways");
+    expect(policy.capabilities).toContain("birthdays");
     expect(policy.quotas["stored-ticket-transcripts-per-guild"]).toBe(0);
     expect(Object.values(policy.quotas)).not.toContain(null);
   });
@@ -29,7 +30,7 @@ describe("planCatalog", () => {
 describe("moduleCatalog", () => {
   it("describes each version 1 module exactly once", () => {
     expect(moduleCatalog.map((module) => module.id)).toEqual(moduleIds);
-    expect(moduleCatalog).toHaveLength(13);
+    expect(moduleCatalog).toHaveLength(14);
   });
 
   it("switches on only the essential modules by default", () => {

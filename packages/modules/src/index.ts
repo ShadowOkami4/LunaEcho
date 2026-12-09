@@ -176,6 +176,22 @@ export {
   type LogSettings,
 } from "./logs/log-settings.js";
 export {
+  birthdayRoleMilliseconds,
+  BirthdayInputError,
+  birthdaysOn,
+  BirthdayService,
+  defaultBirthdayMessage,
+  isValidTimeZone,
+  localDate,
+  maximumBirthdayMessageLength,
+  renderBirthdayMessage,
+  validateBirthday,
+  type Birthday,
+  type BirthdayCelebration,
+  type BirthdaySettings,
+  type LocalDate,
+} from "./birthdays/birthday-service.js";
+export {
   drawWinners,
   GiveawayInputError,
   GiveawayService,

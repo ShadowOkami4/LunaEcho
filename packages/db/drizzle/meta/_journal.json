@@ -120,6 +120,13 @@
       "when": 1796824732959,
       "tag": "0016_transcripts_and_giveaways",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796827772687,
+      "tag": "0017_birthdays",
+      "breakpoints": true
     }
   ]
 }

@@ -75,7 +75,7 @@ Logic that needs no Discord belongs in `@lunaecho/modules`, where the dashboard 
 
 ## Modules and plans
 
-`@lunaecho/core` holds the catalog of the modules: the eleven of version 1 plus the Starboard and Giveaways. Each has a status:
+`@lunaecho/core` holds the catalog of the modules: the eleven of version 1 plus the Starboard, Giveaways, and Birthdays. Each has a status:
 
 - `available`: implemented and can be switched on or off per server
 - `planned`: part of the version 1 scope, not implemented, cannot be enabled
