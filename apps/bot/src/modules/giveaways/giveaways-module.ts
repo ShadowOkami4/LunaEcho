@@ -60,6 +60,7 @@ export function createGiveawayMessage(giveaway: Giveaway, entries: number) {
       createPanel({
         body: lines.join("\n"),
         rows,
+        eyebrow: "Giveaway",
         title: `🎁 ${giveaway.prize}`,
         tone: giveaway.status === "running" ? "info" : "neutral",
       }),
@@ -89,6 +90,7 @@ class GiveawayJoinHandler implements ComponentInteractionHandler {
     ) {
       await respondWithPanelEphemerally(interaction, {
         body: `This giveaway is only for <@&${giveaway.requiredRoleId}>.`,
+        eyebrow: "Giveaway",
         title: "Not eligible",
         tone: "warning",
       });
@@ -102,6 +104,7 @@ class GiveawayJoinHandler implements ComponentInteractionHandler {
       closed: { body: "This giveaway has ended.", title: "Too late", tone: "warning" },
       entered: {
         body: `Good luck! ${entries} entr${entries === 1 ? "y" : "ies"} so far. Click again to leave.`,
+        eyebrow: "Giveaway",
         title: "You're in",
         tone: "success",
       },

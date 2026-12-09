@@ -88,6 +88,7 @@ function createListPanel(reminders: readonly Reminder[], notice?: string): Panel
           .addOptions(options),
       ),
     ],
+    eyebrow: "Reminders",
     title: "Your reminders",
   };
 }
@@ -134,6 +135,7 @@ export function createRemindCommand(service: ReminderService): ChatInputCommand 
         result.kind === "created"
           ? {
               body: `I will remind you ${relative(result.reminder.dueAt)} in this channel:\n> ${result.reminder.text}`,
+              eyebrow: "Reminders",
               title: "Reminder set",
               tone: "success",
             }
@@ -192,6 +194,7 @@ export class ReminderDelivery {
   private async deliver(reminder: Reminder): Promise<void> {
     const panel = createPanel({
       body: `<@${reminder.userId}>, you asked me ${relative(reminder.createdAt)} to remind you:\n> ${reminder.text}`,
+      eyebrow: "Reminders",
       title: "Reminder",
     });
     const message = {

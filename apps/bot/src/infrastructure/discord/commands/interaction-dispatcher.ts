@@ -61,6 +61,7 @@ export class InteractionDispatcher {
       commandLogger.warn("Received an interaction for an unknown command");
       await respondWithPanelEphemerally(interaction, {
         body: "This command is no longer available. Discord may still be refreshing commands.",
+        eyebrow: "LunaEcho",
         title: "Command unavailable",
         tone: "warning",
       });
@@ -110,6 +111,7 @@ export class InteractionDispatcher {
       componentLogger.warn("Received an interaction for an unknown component");
       await respondWithPanelEphemerally(interaction, {
         body: "This control is unavailable or belongs to an outdated panel.",
+        eyebrow: "LunaEcho",
         title: "Control unavailable",
         tone: "warning",
       });
@@ -152,6 +154,7 @@ export class InteractionDispatcher {
     if (command.guildOnly === true && interaction.guildId === null) {
       return respondWithPanelEphemerally(interaction, {
         body: "This command can only be used inside a server.",
+        eyebrow: "LunaEcho",
         title: "Server required",
         tone: "warning",
       }).then(() => false);
@@ -175,6 +178,7 @@ export class InteractionDispatcher {
     ) {
       await respondWithPanelEphemerally(interaction, {
         body: "You do not have permission to use this administrative control.",
+        eyebrow: "LunaEcho",
         title: "Permission denied",
         tone: "danger",
       });
@@ -185,6 +189,7 @@ export class InteractionDispatcher {
       if (interaction.guildId === null) {
         await respondWithPanelEphemerally(interaction, {
           body: "This feature can only be used inside a server.",
+          eyebrow: "LunaEcho",
           title: "Server required",
           tone: "warning",
         });
@@ -197,6 +202,7 @@ export class InteractionDispatcher {
         const moduleName = getModuleDescriptor(requiredCapability).displayName;
         await respondWithPanelEphemerally(interaction, {
           body: `**${moduleName}** is disabled in this server. An administrator can enable it with \`/modules enable\`.`,
+          eyebrow: "LunaEcho",
           title: "Module disabled",
           tone: "warning",
         });
@@ -221,6 +227,7 @@ export class InteractionDispatcher {
       );
       await respondWithPanelEphemerally(interaction, {
         body: "This feature is not available with the server's current plan.",
+        eyebrow: "LunaEcho",
         title: "Feature locked",
         tone: "warning",
       });
@@ -233,6 +240,7 @@ export class InteractionDispatcher {
     );
     await respondWithPanelEphemerally(interaction, {
       body: "Something went wrong while processing this interaction. Please try again later.",
+      eyebrow: "LunaEcho",
       title: "Interaction failed",
       tone: "danger",
     });

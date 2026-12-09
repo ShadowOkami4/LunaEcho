@@ -14,7 +14,17 @@ import { since } from "@/lib/since";
 import { workspaceFor } from "@/lib/workspace";
 
 import { removeVoiceLobby, saveVoiceLobby } from "../actions";
-import { Button, Card, Chip, HiddenGuild, inputClass, ListItem, Notice } from "../ui";
+import {
+  Button,
+  Card,
+  Chip,
+  Field,
+  HiddenGuild,
+  inputClass,
+  ListItem,
+  Notice,
+  Picker,
+} from "../ui";
 
 const warningClass =
   "flex items-start gap-2 rounded-m3-md bg-danger-container px-3 py-2 text-sm text-on-danger-container";
@@ -97,6 +107,18 @@ export default async function VoiceRoomsPage({
       channel.type === channelTypes.voice && !lobbyIds.has(channel.id) && !roomIds.has(channel.id),
   );
   const categories = channels.filter((channel) => channel.type === channelTypes.category);
+  // "GAMING › New Lobby": the category tells channels with similar names apart.
+  const placed = (channel: (typeof channels)[number]) => {
+    const category =
+      channel.parent_id === null || channel.parent_id === undefined
+        ? undefined
+        : channelName.get(channel.parent_id);
+    return category === undefined ? channel.name : `${category} › ${channel.name}`;
+  };
+  const voiceChannelOptions = voiceChannels.map((channel) => ({
+    id: channel.id,
+    name: placed(channel),
+  }));
   const now = Date.now();
   const healthOf = new Map(
     lobbies.map((lobby) => [
@@ -122,7 +144,12 @@ export default async function VoiceRoomsPage({
               <ListItem
                 key={lobby.channelId}
                 icon="headphones"
-                title={channelName.get(lobby.channelId) ?? lobby.channelId}
+                title={(() => {
+                  const channel = channels.find((candidate) => candidate.id === lobby.channelId);
+                  return channel === undefined
+                    ? `Deleted channel (${lobby.channelId})`
+                    : placed(channel);
+                })()}
                 supporting={
                   <span className="flex flex-col gap-2">
                     <span>
@@ -176,16 +203,17 @@ export default async function VoiceRoomsPage({
       >
         <form action={saveVoiceLobby} className="grid gap-3 sm:grid-cols-2">
           <HiddenGuild scope={scope} />
-          <label className="flex flex-col gap-1 text-sm">
-            Voice channel
-            <select name="channelId" required className={inputClass}>
-              {voiceChannels.map((channel) => (
-                <option key={channel.id} value={channel.id}>
-                  {channel.name}
-                </option>
-              ))}
-            </select>
-          </label>
+          <Field
+            label="Voice channel"
+            hint="Members join this channel to get a room. Lobbies and open rooms are not listed."
+          >
+            <Picker
+              name="channelId"
+              defaultValue={null}
+              options={voiceChannelOptions}
+              prefix="🔊 "
+            />
+          </Field>
           <label className="flex flex-col gap-1 text-sm">
             Category for new rooms
             <select name="categoryId" className={inputClass}>

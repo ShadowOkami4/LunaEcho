@@ -1,4 +1,6 @@
 export type MusicTrack = Readonly<{
+  /** Cover art or a video thumbnail, when the source has one. */
+  artworkUrl?: string | null;
   author: string;
   durationMilliseconds: number;
   /** Opaque track data from the audio backend, passed back unchanged to play the track. */

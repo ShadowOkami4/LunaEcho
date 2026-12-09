@@ -171,6 +171,7 @@ class TicketHandler implements ComponentInteractionHandler {
     if (thread?.isThread() !== true || ticket === undefined || ticket.status === "closed") {
       await respondWithPanelEphemerally(interaction, {
         body: "This ticket is already closed.",
+        eyebrow: "Support",
         title: "Ticket closed",
         tone: "neutral",
       });
@@ -183,6 +184,7 @@ class TicketHandler implements ComponentInteractionHandler {
       if (!isStaff) {
         await respondWithPanelEphemerally(interaction, {
           body: "Only the server team can claim tickets.",
+          eyebrow: "Support",
           title: "Not allowed",
           tone: "danger",
         });
@@ -192,6 +194,7 @@ class TicketHandler implements ComponentInteractionHandler {
       if (!(await this.tickets.claim(ticket.id, interaction.user.id))) {
         await respondWithPanelEphemerally(interaction, {
           body: "Someone else claimed this ticket first.",
+          eyebrow: "Support",
           title: "Already claimed",
           tone: "warning",
         });
@@ -207,6 +210,7 @@ class TicketHandler implements ComponentInteractionHandler {
         components: [
           createPanel({
             body: `<@${interaction.user.id}> takes care of this ticket.`,
+            eyebrow: "Support",
             title: "Claimed",
             tone: "info",
           }),
@@ -219,6 +223,7 @@ class TicketHandler implements ComponentInteractionHandler {
     if (!isStaff && interaction.user.id !== ticket.openerId) {
       await respondWithPanelEphemerally(interaction, {
         body: "Only the opener and the server team can close this ticket.",
+        eyebrow: "Support",
         title: "Not allowed",
         tone: "danger",
       });
@@ -256,6 +261,7 @@ class TicketHandler implements ComponentInteractionHandler {
       if (closed === undefined) {
         await respondWithPanelEphemerally(interaction, {
           body: "This ticket was closed already.",
+          eyebrow: "Support",
           title: "Ticket closed",
           tone: "neutral",
         });
@@ -264,6 +270,7 @@ class TicketHandler implements ComponentInteractionHandler {
 
       await respondWithPanelEphemerally(interaction, {
         body: "The ticket is closed and archived.",
+        eyebrow: "Support",
         title: "Closed",
         tone: "success",
       });
@@ -283,6 +290,7 @@ class TicketHandler implements ComponentInteractionHandler {
         ].join("\n"),
         footer: claimedBy === null ? "Not claimed yet" : `Claimed by <@${claimedBy}>`,
         rows: [ticketControls(claimedBy)],
+        eyebrow: "Support",
         title: `Ticket #${ticket.number}`,
       }),
     ];
@@ -310,6 +318,7 @@ class TicketHandler implements ComponentInteractionHandler {
     if (result.kind === "too-many") {
       await respond({
         body: `You already have an open ticket: ${result.open.map((ticket) => (ticket.threadId === null ? `#${ticket.number}` : `<#${ticket.threadId}>`)).join(", ")}`,
+        eyebrow: "Support",
         title: "Ticket already open",
         tone: "warning",
       });
@@ -322,6 +331,7 @@ class TicketHandler implements ComponentInteractionHandler {
           result.kind === "invalid-topic"
             ? "Please describe what you need."
             : "Tickets are not set up on this server.",
+        eyebrow: "Support",
         title: "Could not open a ticket",
         tone: "danger",
       });
@@ -355,6 +365,7 @@ class TicketHandler implements ComponentInteractionHandler {
       );
       await respond({
         body: "LunaEcho could not create the ticket thread. The server team must allow LunaEcho to create private threads in the ticket channel.",
+        eyebrow: "Support",
         title: "Could not open a ticket",
         tone: "danger",
       });
@@ -373,6 +384,7 @@ class TicketHandler implements ComponentInteractionHandler {
           : [
               createPanel({
                 body: settings.staffRoleIds.map((roleId) => `<@&${roleId}>`).join(" "),
+                eyebrow: "Support",
                 title: "Team",
                 tone: "neutral",
               }),
@@ -382,6 +394,7 @@ class TicketHandler implements ComponentInteractionHandler {
     });
     await respond({
       body: `Your ticket is open: <#${thread.id}>`,
+      eyebrow: "Support",
       title: "Ticket opened",
       tone: "success",
     });
@@ -394,6 +407,7 @@ class TicketHandler implements ComponentInteractionHandler {
       components: [
         createPanel({
           body: `Closed by <@${ticket.closedBy ?? ""}>${ticket.closeReason === null ? "" : `\n**Reason:** ${ticket.closeReason}`}`,
+          eyebrow: "Support",
           title: "Ticket closed",
           tone: "neutral",
         }),
@@ -515,6 +529,7 @@ export function createTicketsModule(context: ModuleContext, database: LunaDataba
                     .setStyle(ButtonStyle.Primary),
                 ),
               ],
+              eyebrow: "Support",
               title: settings.panelTitle ?? "Support",
             }),
           ],

@@ -33,11 +33,13 @@ export class DiscordMusicNotifier {
       notice.kind === "track-failed"
         ? createPanel({
             body: `**${notice.track.title}** (${notice.track.source}) could not be played${notice.reason === null ? "." : `:\n-# ${notice.reason}`}\nSkipping to the next song.`,
+            eyebrow: "Music",
             title: "Song skipped",
             tone: "warning",
           })
         : createPanel({
             body: "Several songs in a row could not be played, so the music stopped. The audio source may be blocking playback right now; try another song or source.",
+            eyebrow: "Music",
             title: "Music stopped",
             tone: "danger",
           });

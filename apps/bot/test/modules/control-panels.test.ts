@@ -19,17 +19,25 @@ import {
 const guildId = "guild-1";
 
 function customIds(panel: ReturnType<typeof createRoomPanel>): string[] {
-  return (panel.rows ?? []).flatMap((row) =>
-    row.components.map((component) => {
-      const data = component.toJSON() as { custom_id?: string };
-      return data.custom_id ?? "";
-    }),
-  );
+  const components = [
+    ...(panel.blocks ?? []).flatMap((block) =>
+      block.kind === "row"
+        ? block.row.components
+        : block.kind === "section" && block.accessory !== undefined
+          ? [block.accessory]
+          : [],
+    ),
+    ...(panel.rows ?? []).flatMap((row) => row.components),
+  ];
+  return components.map((component) => {
+    const data = component.toJSON() as { custom_id?: string };
+    return data.custom_id ?? "";
+  });
 }
 
 describe("music player panel", () => {
   it("shows an empty player without controls", () => {
-    expect(createMusicPlayerPanel(undefined)).toMatchObject({ title: "Music player" });
+    expect(createMusicPlayerPanel(undefined)).toMatchObject({ title: "Nothing is playing" });
     expect(createMusicPlayerPanel(undefined).rows).toBeUndefined();
   });
 
@@ -46,7 +54,8 @@ describe("music player panel", () => {
     expect(session).toMatchObject({ loopMode: "track", paused: true, volume: 90 });
 
     const panel = createMusicPlayerPanel(session, "Paused.");
-    expect(panel.body).toContain("> Paused.");
+    expect(panel.blocks?.[0]).toEqual({ content: "> Paused.", kind: "text" });
+    expect(panel.eyebrow).toBe("Music · paused");
     expect(customIds(panel)).toEqual([
       "music:pause",
       "music:skip",

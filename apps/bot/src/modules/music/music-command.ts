@@ -92,6 +92,7 @@ export function createMusicCommand(services: MusicCommandServices): ChatInputCom
       if (services.music === undefined) {
         await respondWithPanelEphemerally(interaction, {
           body: "This LunaEcho instance has no Lavalink audio node configured. See docs/music.md.",
+          eyebrow: "Music",
           title: "Music unavailable",
           tone: "warning",
         });

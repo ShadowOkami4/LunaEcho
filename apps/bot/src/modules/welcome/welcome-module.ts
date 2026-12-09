@@ -105,6 +105,7 @@ class VerificationHandler implements ComponentInteractionHandler {
     if (verificationRoleId === null) {
       await respondWithPanelEphemerally(interaction, {
         body: "Verification is not set up on this server yet.",
+        eyebrow: "Welcome",
         title: "Not available",
         tone: "warning",
       });
@@ -114,6 +115,7 @@ class VerificationHandler implements ComponentInteractionHandler {
     if (interaction.member.roles.cache.has(verificationRoleId)) {
       await respondWithPanelEphemerally(interaction, {
         body: "You are already verified.",
+        eyebrow: "Welcome",
         title: "All set",
         tone: "success",
       });
@@ -129,6 +131,7 @@ class VerificationHandler implements ComponentInteractionHandler {
       );
       await respondWithPanelEphemerally(interaction, {
         body: "LunaEcho could not give you the role. Please tell the server team: LunaEcho's role must be above the verification role.",
+        eyebrow: "Welcome",
         title: "Verification failed",
         tone: "danger",
       });
@@ -137,6 +140,7 @@ class VerificationHandler implements ComponentInteractionHandler {
 
     await respondWithPanelEphemerally(interaction, {
       body: `You now have <@&${verificationRoleId}>. Have fun!`,
+      eyebrow: "Welcome",
       title: "Verified",
       tone: "success",
     });
@@ -247,6 +251,7 @@ export function createWelcomeModule(context: ModuleContext, database: LunaDataba
                     .setStyle(ButtonStyle.Success),
                 ),
               ],
+              eyebrow: "Welcome",
               title: "Verification",
               tone: "success",
             }),
