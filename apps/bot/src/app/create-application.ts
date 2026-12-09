@@ -35,6 +35,7 @@ import { BotTaskRunner } from "../infrastructure/tasks/bot-task-runner.js";
 import { PeriodicJob } from "../infrastructure/tasks/periodic-job.js";
 import { createAutomationModule } from "../modules/automation/automation-module.js";
 import { createCommandDefinitions } from "../modules/command-definitions.js";
+import { createGiveawaysModule } from "../modules/giveaways/giveaways-module.js";
 import { createLevelsModule } from "../modules/levels/levels-module.js";
 import { createLogsModule } from "../modules/logs/logs-module.js";
 import { createModerationModule } from "../modules/moderation/moderation-module.js";
@@ -72,6 +73,7 @@ export async function createApplication(
   );
   const context: ModuleContext = {
     client,
+    entitlements,
     logger,
     moduleRuns: async (guildId: string, moduleId: ModuleId) =>
       (await entitlements.canUse(guildId, moduleId)) &&
@@ -95,6 +97,7 @@ export async function createApplication(
     createAutomationModule(context, database.db),
     createSocialModule(context, database.db, config),
     createStarboardModule(context, database.db),
+    createGiveawaysModule(context, database.db),
     createLogsModule(context, database.db, moderation.actions, (channelId) =>
       voiceRooms.voiceRooms.isManagedRoom(channelId),
     ),

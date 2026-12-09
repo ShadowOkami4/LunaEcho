@@ -176,6 +176,31 @@ export {
   type LogSettings,
 } from "./logs/log-settings.js";
 export {
+  drawWinners,
+  GiveawayInputError,
+  GiveawayService,
+  maximumGiveawayDescriptionLength,
+  maximumGiveawayMinutes,
+  maximumGiveawayPrizeLength,
+  maximumGiveawayWinners,
+  maximumRunningGiveaways,
+  minimumGiveawayMinutes,
+  type EnterResult,
+  type Giveaway,
+  type GiveawayInput,
+  type GiveawayStatus,
+} from "./giveaways/giveaway-service.js";
+export {
+  maximumTranscriptMessageLength,
+  renderTranscriptHtml,
+  TicketTranscriptService,
+  transcriptPageSize,
+  type TicketTranscript,
+  type TicketTranscriptInput,
+  type TicketTranscriptSummary,
+  type TranscriptMessage,
+} from "./tickets/ticket-transcript-service.js";
+export {
   decideStarboard,
   defaultStarboardEmoji,
   isStarboardEmoji,

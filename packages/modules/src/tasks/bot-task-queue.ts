@@ -13,6 +13,13 @@ export interface BotTaskPayloads {
   "post-role-menu": Readonly<{ menuId: string }>;
   /** The menu itself is already deleted, so its posted message is passed along. */
   "remove-role-menu": Readonly<{ channelId: string; messageId: string }>;
+  /** Post a giveaway the dashboard created. */
+  "post-giveaway": Readonly<{ giveawayId: number }>;
+  /** End a giveaway now, or draw new winners for one that ended. */
+  "end-giveaway": Readonly<{ giveawayId: number }>;
+  "reroll-giveaway": Readonly<{ giveawayId: number }>;
+  /** The giveaway is already cancelled; the bot updates its message. */
+  "cancel-giveaway": Readonly<{ giveawayId: number }>;
 }
 
 export type BotTaskKind = keyof BotTaskPayloads;

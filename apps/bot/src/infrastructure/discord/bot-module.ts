@@ -1,4 +1,4 @@
-import type { AppLogger, ModuleId } from "@lunaecho/core";
+import type { AppLogger, EntitlementService, ModuleId } from "@lunaecho/core";
 import type { Client, ClientEvents } from "discord.js";
 
 import type { CloseableResource } from "../../app/luna-application.js";
@@ -55,6 +55,8 @@ export type BotModule = Readonly<{
 /** What every module factory receives. */
 export type ModuleContext = Readonly<{
   client: Client;
+  /** The plan's capabilities and quotas, for features that depend on more than a switch. */
+  entitlements: EntitlementService;
   logger: AppLogger;
   /** Whether a module may act in a guild: the plan includes it and it is switched on. */
   moduleRuns: (guildId: string, moduleId: ModuleId) => Promise<boolean>;

@@ -11,6 +11,7 @@ export const moduleIds = [
   "social-notifications",
   "utilities",
   "starboard",
+  "giveaways",
 ] as const;
 
 export type ModuleId = (typeof moduleIds)[number];
@@ -114,6 +115,14 @@ export const moduleCatalog = [
     displayName: "Starboard",
     enabledByDefault: false,
     id: "starboard",
+    status: "available",
+  },
+  {
+    description:
+      "Timed giveaways with a join button, required roles, several winners, and rerolls.",
+    displayName: "Giveaways",
+    enabledByDefault: false,
+    id: "giveaways",
     status: "available",
   },
 ] as const satisfies readonly ModuleDescriptor[];
