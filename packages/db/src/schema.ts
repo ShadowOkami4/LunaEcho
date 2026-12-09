@@ -198,6 +198,21 @@ export const voiceRooms = pgTable(
   (table) => [index("voice_rooms_guild_owner_idx").on(table.guildId, table.ownerId)],
 );
 
+/**
+ * The latest reason a voice room was not opened in a guild, so the dashboard can explain it
+ * without anyone reading the bot's logs. One row per guild, overwritten at most once a minute.
+ */
+export const voiceRoomRefusals = pgTable("voice_room_refusals", {
+  guildId: text("guild_id").primaryKey(),
+  reason: text("reason").notNull(),
+  /** Discord permission names, only for "missing-permissions". */
+  missingPermissions: text("missing_permissions")
+    .array()
+    .notNull()
+    .default(sql`'{}'::text[]`),
+  refusedAt: timestamptz("refused_at").notNull(),
+});
+
 export const guildMusicSettings = pgTable(
   "guild_music_settings",
   {

@@ -7,6 +7,7 @@ import type { CSSProperties } from "react";
 import { Icon, type IconName } from "@/components/icon";
 import { guildIconUrl } from "@/lib/discord";
 import { delay } from "@/lib/motion";
+import { since } from "@/lib/since";
 import { workspaceFor } from "@/lib/workspace";
 
 import { setModuleEnabled } from "./actions";
@@ -32,23 +33,6 @@ const caseText: Readonly<
   untimeout: { icon: "timer", label: "Timeout lifted" },
   warn: { icon: "gavel", label: "Member warned" },
 };
-
-/** "4 min ago", "3 h ago", "2 days ago". */
-function since(date: Date, now: number): string {
-  const minutes = Math.max(0, Math.round((now - date.getTime()) / 60_000));
-
-  if (minutes < 1) {
-    return "just now";
-  }
-  if (minutes < 60) {
-    return `${minutes} min ago`;
-  }
-  if (minutes < 60 * 24) {
-    return `${Math.round(minutes / 60)} h ago`;
-  }
-  const days = Math.round(minutes / (60 * 24));
-  return days === 1 ? "yesterday" : `${days} days ago`;
-}
 
 function Stat({
   icon,

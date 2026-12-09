@@ -68,6 +68,29 @@ export {
   type ModuleToggleResult,
 } from "./module-settings/module-settings-service.js";
 export { DrizzleVoiceRoomRepository } from "./voice-rooms/drizzle-voice-room-repository.js";
+export {
+  channelPermissions,
+  heldPermissions,
+  lobbyHealth,
+  lobbyOptionalPermissions,
+  lobbyRequiredPermissions,
+  serverPermissions,
+  type ApiChannelLike,
+  type ApiOverwrite,
+  type BotGuildContext,
+  type LobbyHealth,
+  type LobbyPermission,
+} from "./voice-rooms/lobby-health.js";
+export {
+  describeRefusal,
+  isRefusalReason,
+  permissionLabel,
+  refusalWriteIntervalMilliseconds,
+  VoiceRoomRefusalRecorder,
+  type VoiceRoomRefusal,
+  type VoiceRoomRefusalReason,
+  type VoiceRoomRefusalStore,
+} from "./voice-rooms/voice-room-refusals.js";
 export type {
   CreateRoomRequest,
   RoomAccess,

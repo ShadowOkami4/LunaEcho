@@ -1,4 +1,8 @@
-import { VoiceRoomService, DrizzleVoiceRoomRepository } from "@lunaecho/modules";
+import {
+  DrizzleVoiceRoomRepository,
+  VoiceRoomRefusalRecorder,
+  VoiceRoomService,
+} from "@lunaecho/modules";
 import type { LunaDatabase } from "@lunaecho/db";
 
 import type { BotModule, ModuleContext } from "../../infrastructure/discord/bot-module.js";
@@ -13,8 +17,9 @@ export function createVoiceRoomsModule(
   loadTestBotIds: ReadonlySet<string>,
 ): Readonly<{ module: BotModule; voiceRooms: VoiceRoomService }> {
   const logger = context.logger.child({ component: "voice-rooms" });
+  const repository = new DrizzleVoiceRoomRepository(database);
   const voiceRooms = new VoiceRoomService(
-    new DrizzleVoiceRoomRepository(database),
+    repository,
     new DiscordVoiceRoomPlatform(context.client),
     { canCreateRooms: (guildId) => context.moduleRuns(guildId, "voice-rooms") },
   );
@@ -33,7 +38,12 @@ export function createVoiceRoomsModule(
       invalidate: (guildId) => {
         voiceRooms.invalidate(guildId);
       },
-      listeners: createVoiceRoomListeners(voiceRooms, logger, loadTestBotIds),
+      listeners: createVoiceRoomListeners(
+        voiceRooms,
+        logger,
+        loadTestBotIds,
+        new VoiceRoomRefusalRecorder(repository),
+      ),
       name: "voice-rooms",
       onReady: async (client) => {
         // Removes rooms that emptied or were deleted while the bot was offline.

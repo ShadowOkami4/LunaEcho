@@ -1,3 +1,4 @@
+import { lobbyHealth, lobbyOptionalPermissions, lobbyRequiredPermissions } from "@lunaecho/modules";
 import { PermissionFlagsBits } from "discord.js";
 import { describe, expect, it } from "vitest";
 
@@ -28,5 +29,26 @@ describe("limitOverwrites", () => {
 
   it("changes nothing for an administrator", () => {
     expect(limitOverwrites([everyone, owner], null)).toEqual([everyone, owner]);
+  });
+});
+
+describe("the dashboard's lobby check", () => {
+  it("uses the same permission bits as discord.js", () => {
+    for (const name of [...lobbyRequiredPermissions, ...lobbyOptionalPermissions]) {
+      const health = lobbyHealth(
+        {
+          botRoleIds: ["role"],
+          botUserId: "bot",
+          guildId: "guild",
+          ownerId: "owner",
+          roles: [{ id: "role", permissions: PermissionFlagsBits[name].toString() }],
+        },
+        { categoryId: null, channelId: "lobby" },
+        [{ id: "lobby" }],
+      );
+
+      expect([...health.missingRequired, ...health.missingOptional]).not.toContain(name);
+      expect(health.missingRequired.length + health.missingOptional.length).toBe(6);
+    }
   });
 });
