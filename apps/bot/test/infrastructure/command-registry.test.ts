@@ -14,8 +14,11 @@ import {
 import { ComponentInteractionRegistry } from "../../src/infrastructure/discord/commands/component-interaction-registry.js";
 import { createCommandDefinitions } from "../../src/modules/command-definitions.js";
 import { MusicPanelHandler } from "../../src/modules/music/music-panel-handler.js";
-import { infoCommand, infoCommandData } from "../../src/modules/system/info-command.js";
+import { createInfoCommand, infoCommandData } from "../../src/modules/system/info-command.js";
 import { RoomPanelHandler } from "../../src/modules/voice-rooms/room-panel-handler.js";
+
+// The registry only looks at names, so the dependencies are never called.
+const infoCommand = createInfoCommand({} as Parameters<typeof createInfoCommand>[0]);
 
 describe("commands", () => {
   it("keeps only everyday commands; settings live in the dashboard", () => {

@@ -6,6 +6,7 @@ import {
   type ModuleId,
 } from "@lunaecho/core";
 import { connectDatabase } from "@lunaecho/db";
+import { sql } from "drizzle-orm";
 import {
   BotTaskQueue,
   DrizzleModuleSettingsRepository,
@@ -15,6 +16,7 @@ import {
 import type { Client } from "discord.js";
 
 import type { AppConfig } from "../config/environment.js";
+import { readBuildInfo } from "./build-info.js";
 import {
   collectTaskHandlers,
   type BotModule,
@@ -88,7 +90,18 @@ export async function createApplication(
   const music = createMusicModule(context, database.db, config);
   // Order matters for messages: moderation first, so later modules skip removed messages.
   const modules: readonly BotModule[] = [
-    createSystemModule(moduleSettings),
+    createSystemModule({
+      build: readBuildInfo(),
+      entitlements,
+      moduleSettings,
+      musicStatus: music.status,
+      pingDatabase: async () => {
+        const started = performance.now();
+        await database.db.execute(sql`select 1`);
+        return Math.round(performance.now() - started);
+      },
+      runtimeMode: config.runtimeMode,
+    }),
     moderation.module,
     voiceRooms.module,
     music.module,

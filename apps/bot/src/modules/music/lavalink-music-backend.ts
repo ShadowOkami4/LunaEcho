@@ -59,6 +59,8 @@ export class LavalinkMusicBackend implements MusicBackend {
   private readonly lastFailures = new Map<string, string>();
   private readonly listeners: ((event: MusicBackendEvent) => void)[] = [];
   private readonly shoukaku: Shoukaku;
+  /** Whether the Lavalink node is connected right now, for /info. */
+  private nodeConnected = false;
 
   public constructor(private readonly options: LavalinkBackendOptions) {
     this.shoukaku = new Shoukaku(new Connectors.DiscordJS(options.client), [...options.nodes], {
@@ -70,14 +72,20 @@ export class LavalinkMusicBackend implements MusicBackend {
     });
 
     this.shoukaku.on("ready", (name) => {
+      this.nodeConnected = true;
       options.logger.info({ node: name }, "Lavalink node connected");
     });
     this.shoukaku.on("error", (name, error) => {
       options.logger.error({ err: error, node: name }, "Lavalink node error");
     });
     this.shoukaku.on("close", (name, code, reason) => {
+      this.nodeConnected = false;
       options.logger.warn({ code, node: name, reason }, "Lavalink node connection closed");
     });
+  }
+
+  public get connected(): boolean {
+    return this.nodeConnected;
   }
 
   public async connect(guildId: string, voiceChannelId: string): Promise<void> {
