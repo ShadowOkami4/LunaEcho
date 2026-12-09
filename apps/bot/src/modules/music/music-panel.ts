@@ -13,6 +13,7 @@ import {
   ButtonBuilder,
   ButtonStyle,
   PermissionFlagsBits,
+  type Guild,
   type Interaction,
   type MessageActionRowComponentBuilder,
 } from "discord.js";
@@ -61,15 +62,53 @@ export async function resolveMusicRequester(
   interaction: Interaction<"cached">,
 ): Promise<MusicRequester> {
   const djRoleId = (await settings.get(interaction.guildId)).djRoleId;
+  const voiceChannelId =
+    interaction.guild.voiceStates.cache.get(interaction.user.id)?.channelId ?? null;
 
   return {
+    voiceChannelBlockers:
+      voiceChannelId === null ? [] : voiceChannelBlockers(interaction.guild, voiceChannelId),
     isDj:
       interaction.memberPermissions.has(PermissionFlagsBits.ManageGuild) ||
       (djRoleId !== null && interaction.member.roles.cache.has(djRoleId)),
     textChannelId: interaction.channelId,
     userId: interaction.user.id,
-    voiceChannelId: interaction.guild.voiceStates.cache.get(interaction.user.id)?.channelId ?? null,
+    voiceChannelId,
   };
+}
+
+const voicePermissionNames = {
+  Connect: "Connect",
+  Speak: "Speak",
+  ViewChannel: "View Channel",
+} as const;
+
+/** What keeps LunaEcho out of a voice channel, in words for the member. Empty when it can join. */
+export function voiceChannelBlockers(guild: Guild, channelId: string): string[] {
+  const channel = guild.channels.cache.get(channelId);
+  const me = guild.members.me;
+
+  // A channel the bot cannot see is not even in its cache.
+  if (channel === undefined) {
+    return ["View Channel"];
+  }
+
+  if (me === null || !channel.isVoiceBased()) {
+    return [];
+  }
+
+  const permissions = channel.permissionsFor(me);
+  const missing: string[] = Object.entries(voicePermissionNames)
+    .filter(
+      ([flag]) => !permissions.has(PermissionFlagsBits[flag as keyof typeof voicePermissionNames]),
+    )
+    .map(([, name]) => name);
+
+  if (channel.full && !permissions.has(PermissionFlagsBits.MoveMembers)) {
+    missing.push("a free spot (the channel is full)");
+  }
+
+  return missing;
 }
 
 function button(

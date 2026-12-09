@@ -59,6 +59,10 @@ export function describePlayResult(result: PlayResult): string {
     }
     case "different-channel":
       return `The music is already playing in <#${result.voiceChannelId}>.`;
+    case "cannot-join":
+      return `LunaEcho cannot join your voice channel. It needs ${result.reasons.join(", ")} there; ask a server admin to give its role access.`;
+    case "connect-failed":
+      return "Discord did not let LunaEcho into your voice channel in time. Check that its role may view and connect to the channel, then try again.";
     case "module-off":
       return "Music is disabled in this server.";
     case "no-results":

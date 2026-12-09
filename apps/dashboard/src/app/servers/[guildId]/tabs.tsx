@@ -316,26 +316,42 @@ export function ModuleFrame({
           key={current.href}
           className="glass page-enter relative flex flex-wrap items-center gap-4 overflow-hidden rounded-m3-xl-inc p-5 sm:p-6"
         >
+          {/* The cat's orbit ring, passing behind the header, as on the overview. */}
           <span
-            className={`shape-cookie9 grid size-14 shrink-0 place-items-center transition-colors ${
+            aria-hidden
+            className="pointer-events-none absolute -right-20 -bottom-40 h-56 w-[26rem] -rotate-12 rounded-[50%] border-2 border-tertiary/15"
+          />
+          <span
+            className={`shape-cookie9 relative grid size-14 shrink-0 place-items-center transition-colors ${
               off ? "icon-tile-off" : "icon-tile-on"
             }`}
           >
             <Icon name={current.icon} className="size-7" />
           </span>
-          <div className="min-w-0 flex-1">
-            <h1 className="display text-[2.6rem]">{current.label}</h1>
+          <div className="relative min-w-0 flex-1">
+            <h1 className="display text-[clamp(2.2rem,4vw,2.8rem)]">
+              {current.label}
+              <span className="text-primary">.</span>
+            </h1>
             <p className="mt-1.5 text-sm text-muted">{current.description}</p>
           </div>
           {state?.available === true ? (
-            <form action={toggleAction} className="flex items-center gap-3">
+            <form
+              action={toggleAction}
+              className="relative flex items-center gap-3 rounded-full bg-on-surface/5 py-1.5 pr-1.5 pl-4 shadow-edge"
+            >
               <input type="hidden" name="guildId" value={scope.guildId} />
               <input type="hidden" name="botId" value={scope.botId ?? ""} />
               <input type="hidden" name="moduleId" value={state.moduleId} />
               <input type="hidden" name="enabled" value={String(!state.enabled)} />
               <input type="hidden" name="returnTo" value={current.href} />
-              <span className="text-sm font-semibold text-muted">
-                {state.enabled ? "Module on" : "Module off"}
+              <span
+                className={`flex items-center gap-2 text-sm font-semibold ${state.enabled ? "text-success" : "text-muted"}`}
+              >
+                <span
+                  className={`size-1.5 rounded-full ${state.enabled ? "bg-success shadow-[0_0_8px_var(--color-success)]" : "bg-faint"}`}
+                />
+                {state.enabled ? "Running" : "Off"}
               </span>
               <FormSwitch label={`${current.label} module`} on={state.enabled} />
             </form>
@@ -362,11 +378,14 @@ export function ModuleFrame({
       <fieldset
         disabled={off}
         aria-disabled={off}
-        className={`m-0 flex min-w-0 flex-col gap-8 border-0 transition-[opacity,filter] ${
-          panel ? "rounded-m3-xl-inc bg-surface-lowest/80 p-5 shadow-edge sm:p-8" : "p-0"
-        } ${off ? "opacity-50 saturate-50" : ""}`}
+        className={`m-0 flex min-w-0 flex-col border-0 p-0 transition-[opacity,filter] ${
+          off ? "opacity-50 saturate-50" : ""
+        }`}
       >
-        <div key={current?.href ?? "page"} className="page-enter flex min-w-0 flex-col gap-8">
+        <div
+          key={current?.href ?? "page"}
+          className={`page-enter flex min-w-0 flex-col ${panel ? "gap-4" : "gap-8"}`}
+        >
           {children}
         </div>
       </fieldset>

@@ -228,7 +228,7 @@ export default async function ModerationPage({
         </ul>
       </Card>
 
-      <div className="grid gap-8 xl:grid-cols-2">
+      <div className="grid items-start gap-4 xl:grid-cols-2">
         <Card
           collapsible
           icon="block"

@@ -18,6 +18,11 @@ export type MusicRequester = Readonly<{
   textChannelId?: string | null;
   userId: string;
   voiceChannelId: string | null;
+  /**
+   * Why LunaEcho cannot join the member's voice channel, such as missing View Channel or Connect,
+   * or a full channel. Empty or absent when it can.
+   */
+  voiceChannelBlockers?: readonly string[];
 }>;
 
 /** Something listeners must hear about that happened after their command was answered. */
@@ -40,6 +45,10 @@ export type PlayResult =
       tracks: readonly MusicTrack[];
     }>
   | Readonly<{ kind: "different-channel"; voiceChannelId: string }>
+  /** LunaEcho may not join the channel; `reasons` says why, for example a missing permission. */
+  | Readonly<{ kind: "cannot-join"; reasons: readonly string[] }>
+  /** Discord did not complete the voice connection in time. */
+  | Readonly<{ kind: "connect-failed" }>
   | Readonly<{ kind: "module-off" | "no-results" | "not-in-voice" | "queue-full" }>
   | Readonly<{ kind: "search-failed"; message: string }>
   | Readonly<{ kind: "session-limit" }>;
@@ -160,6 +169,12 @@ export class MusicService {
       return { kind: "module-off" };
     }
 
+    const joinsChannel = this.sessions.get(guildId)?.voiceChannelId !== voiceChannelId;
+
+    if (joinsChannel && (requester.voiceChannelBlockers?.length ?? 0) > 0) {
+      return { kind: "cannot-join", reasons: requester.voiceChannelBlockers ?? [] };
+    }
+
     // Searching happens outside the guild lock: it is the slowest step and changes nothing.
     const result = await this.backend.search(query, requester.userId);
 
@@ -191,7 +206,14 @@ export class MusicService {
         this.connecting += 1;
 
         try {
-          await this.backend.connect(guildId, voiceChannelId);
+          try {
+            await this.backend.connect(guildId, voiceChannelId);
+          } catch {
+            // Discord sends no voice server when the bot may not join; nothing is left behind.
+            await this.backend.disconnect(guildId).catch(() => undefined);
+            return { kind: "connect-failed" };
+          }
+
           session = {
             consecutiveFailures: 0,
             idleTimer: undefined,

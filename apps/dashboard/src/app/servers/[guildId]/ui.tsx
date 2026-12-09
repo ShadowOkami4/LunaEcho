@@ -108,9 +108,12 @@ export async function Notice({ code }: Readonly<{ code: string | undefined }>) {
   );
 }
 
+/** Each settings section is its own panel, so a long page reads as a stack of clear blocks. */
+const sectionClass =
+  "rounded-m3-xl-inc bg-surface-lowest/85 p-5 shadow-edge transition-shadow focus-within:shadow-[inset_0_0_0_1px_rgb(185_162_255_/_0.28)] sm:p-7";
+
 /**
- * A section of a settings page: a heading with an optional leading icon, set off from the
- * section before it by a hairline rather than a box. A collapsible section folds away to its
+ * A section of a settings page: a heading with an optional leading icon, on a panel of its own. A collapsible section folds away to its
  * header, so long pages stay easy to scan.
  */
 export function Card({
@@ -136,7 +139,7 @@ export function Card({
   const header = (
     <>
       {icon !== undefined && (
-        <span className="shape-cookie9 icon-tile grid size-10 shrink-0 place-items-center">
+        <span className="shape-cookie9 icon-tile-on grid size-11 shrink-0 place-items-center">
           <Icon name={icon} className="size-5" />
         </span>
       )}
@@ -152,8 +155,8 @@ export function Card({
 
   if (collapsible) {
     return (
-      <details open={defaultOpen} className="rise border-t border-white/6 pt-6">
-        <summary className="-m-2 flex cursor-pointer items-start gap-4 rounded-m3-lg p-2 hover:bg-surface/60">
+      <details open={defaultOpen} className={`rise ${sectionClass}`}>
+        <summary className="-m-2 flex cursor-pointer items-start gap-4 rounded-m3-lg p-2 hover:bg-on-surface/4">
           {header}
           <Icon name="expandMore" className="m3-chevron mt-2 size-6 text-muted" />
         </summary>
@@ -163,7 +166,7 @@ export function Card({
   }
 
   return (
-    <section className="rise flex flex-col gap-5 border-t border-white/6 pt-6">
+    <section className={`rise flex flex-col gap-5 ${sectionClass}`}>
       <header className="flex items-start gap-4">{header}</header>
       <div className="flex flex-col gap-4">{children}</div>
     </section>
@@ -178,7 +181,7 @@ export function SwitchField({
   name,
 }: Readonly<{ defaultChecked: boolean; description?: string; label: string; name: string }>) {
   return (
-    <label className="flex cursor-pointer items-center justify-between gap-4 rounded-m3-lg bg-surface px-4 py-3">
+    <label className="flex cursor-pointer items-center justify-between gap-4 rounded-m3-lg bg-on-surface/4 px-4 py-3 shadow-edge transition-colors hover:bg-on-surface/6">
       <span>
         <span className="block font-medium">{label}</span>
         {description !== undefined && (

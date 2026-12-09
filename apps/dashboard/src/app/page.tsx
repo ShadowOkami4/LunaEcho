@@ -1,3 +1,4 @@
+import { moduleCatalog, planCatalog } from "@lunaecho/core";
 import Image from "next/image";
 import { redirect } from "next/navigation";
 import type { CSSProperties } from "react";
@@ -6,13 +7,88 @@ import { Icon, type IconName } from "@/components/icon";
 import { delay } from "@/lib/motion";
 import { getActiveSession } from "@/lib/session";
 
+import { sectionGroups } from "./servers/[guildId]/sections";
+
+const moduleCount = moduleCatalog.length;
+const numberWords = [
+  "Zero",
+  "One",
+  "Two",
+  "Three",
+  "Four",
+  "Five",
+  "Six",
+  "Seven",
+  "Eight",
+  "Nine",
+  "Ten",
+  "Eleven",
+  "Twelve",
+  "Thirteen",
+  "Fourteen",
+  "Fifteen",
+  "Sixteen",
+];
+const cloudModules: ReadonlySet<string> = new Set(planCatalog.cloud.capabilities);
+const tiles = ["tile-pink", "tile-lavender", "tile-sky"] as const;
+
+/** The sidebar's groups, as shown signed out: every module, marked when Cloud does not include it. */
+const moduleGroups = sectionGroups
+  .filter((group) => group.sections.some((section) => section.moduleId !== undefined))
+  .map((group) => ({
+    label: group.label,
+    modules: group.sections.flatMap((section) =>
+      section.moduleId === undefined
+        ? []
+        : [{ cloud: cloudModules.has(section.moduleId), icon: section.icon, label: section.label }],
+    ),
+  }));
+
+const plans: readonly Readonly<{
+  icon: IconName;
+  label: string;
+  name: string;
+  points: readonly string[];
+  tile: string;
+}>[] = [
+  {
+    icon: "groupAdd",
+    label: "free · managed",
+    name: "Cloud",
+    points: [
+      `${cloudModules.size} community modules`,
+      "The shared LunaEcho bot",
+      "Nothing to install",
+    ],
+    tile: "tile-sky",
+  },
+  {
+    icon: "smartDisplay",
+    label: "paid · managed",
+    name: "Custom",
+    points: [
+      `All ${moduleCount} modules, with music and giveaways`,
+      "Your own bot name and avatar",
+      "Full ticket transcripts",
+    ],
+    tile: "tile-pink",
+  },
+  {
+    icon: "dns",
+    label: "free · your server",
+    name: "Self-Hosted",
+    points: [`All ${moduleCount} modules, no limits`, "Docker Compose", "Open source (AGPL-3.0)"],
+    tile: "tile-lavender",
+  },
+];
+
 const features: readonly Readonly<{ icon: IconName; text: string; tile: string; title: string }>[] =
   [
     {
       icon: "dashboard",
       text: "Switch each module on per server. One that is off keeps its settings.",
       tile: "tile-pink",
-      title: "Eleven modules",
+      title: `${numberWords[moduleCount] ?? moduleCount} modules`,
     },
     {
       icon: "shield",
@@ -49,6 +125,9 @@ const previewModules: readonly Readonly<{
   { icon: "confirmationNumber", label: "Tickets", on: false, tile: "" },
 ];
 
+/** How many modules the preview shows as on: most of them, as on a well set up server. */
+const previewOn = Math.max(1, moduleCount - 4);
+
 /** A picture of the dashboard, not a working part of it. */
 function Preview() {
   return (
@@ -81,7 +160,7 @@ function Preview() {
           Modules
           <span className="inline-flex h-6 items-center gap-1.5 rounded-full bg-success/12 px-2.5 text-xs text-success">
             <span className="size-1.5 rounded-full bg-success shadow-[0_0_8px_var(--color-success)]" />
-            7 running
+            {previewOn} running
           </span>
         </p>
         {previewModules.map((module) => (
@@ -106,10 +185,12 @@ function Preview() {
       >
         <span
           className="ring-progress size-16 shrink-0"
-          style={{ "--value": 7 / 11 } as CSSProperties}
+          style={{ "--value": previewOn / moduleCount } as CSSProperties}
         />
         <span>
-          <span className="display text-gradient block text-5xl">7/11</span>
+          <span className="display text-gradient block text-5xl">
+            {previewOn}/{moduleCount}
+          </span>
           <span className="text-xs text-faint">modules on</span>
         </span>
       </div>
@@ -228,6 +309,88 @@ export default async function HomePage({
             <p className="text-sm text-muted">{feature.text}</p>
           </article>
         ))}
+      </section>
+
+      <section
+        id="modules"
+        aria-labelledby="modules-title"
+        className="glass m3-card flex scroll-mt-28 flex-col gap-6 p-6 sm:p-8"
+      >
+        <header className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="label text-tertiary uppercase">Every module</p>
+            <h2 id="modules-title" className="display mt-1 text-[clamp(2.2rem,4vw,3rem)]">
+              Turn on only what you need<span className="text-primary">.</span>
+            </h2>
+          </div>
+          <p className="flex items-center gap-2 text-xs text-faint">
+            <Icon name="lock" className="size-3.5 text-tertiary" />
+            Custom and Self-Hosted only
+          </p>
+        </header>
+        <div className="grid gap-x-8 gap-y-5 md:grid-cols-2">
+          {moduleGroups.map((group, groupIndex) => (
+            <div key={group.label} className="flex flex-col gap-2.5">
+              <p className="label text-xs text-faint uppercase">{group.label}</p>
+              <ul className="flex flex-wrap gap-2">
+                {group.modules.map((module, index) => (
+                  <li
+                    key={module.label}
+                    className={`inline-flex h-10 items-center gap-2 rounded-full bg-on-surface/4 pr-4 pl-1.5 text-sm font-semibold shadow-edge ${
+                      module.cloud ? "" : "shadow-[inset_0_0_0_1px_rgb(255_154_208_/_0.35)]"
+                    }`}
+                  >
+                    <span
+                      className={`icon-tile-on ${tiles[(groupIndex + index) % tiles.length]} grid size-7 place-items-center rounded-full`}
+                    >
+                      <Icon name={module.icon} className="size-4" />
+                    </span>
+                    {module.label}
+                    {!module.cloud && <Icon name="lock" className="size-3.5 text-tertiary" />}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section aria-labelledby="plans-title" className="flex flex-col gap-4">
+        <h2 id="plans-title" className="sr-only">
+          Ways to run LunaEcho
+        </h2>
+        <div className="grid gap-3.5 lg:grid-cols-3">
+          {plans.map((plan, index) => (
+            <article
+              key={plan.name}
+              style={delay(index * 60)}
+              className={`glass m3-card rise flex flex-col gap-4 p-6 ${index === 1 ? "glass-lit" : ""}`}
+            >
+              <div className="flex items-center gap-3.5">
+                <span
+                  className={`icon-tile-on ${plan.tile} shape-cookie9 grid size-12 shrink-0 place-items-center`}
+                >
+                  <Icon name={plan.icon} className="size-6" />
+                </span>
+                <div>
+                  <p className="label text-xs text-faint uppercase">{plan.label}</p>
+                  <h3 className="display text-[2rem]">
+                    {plan.name}
+                    <span className="text-primary">.</span>
+                  </h3>
+                </div>
+              </div>
+              <ul className="flex flex-col gap-2 text-sm text-muted">
+                {plan.points.map((point) => (
+                  <li key={point} className="flex items-center gap-2.5">
+                    <Icon name="checkCircle" className="size-4 shrink-0 text-success" />
+                    {point}
+                  </li>
+                ))}
+              </ul>
+            </article>
+          ))}
+        </div>
       </section>
 
       <section

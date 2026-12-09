@@ -1,155 +1,215 @@
-# LunaEcho
+<!--
+  README in the Okami 2026 look. The pictures in docs/readme/parts/ are rendered from the brand kit:
+  branding/github/lunaecho.html → node tools/export/github-lunaecho.mjs (in the ProjectSO27 kit)
+-->
+<div align="center">
 
-**One bot. Every community tool. Your way.**
+<img src="docs/readme/parts/header.png" alt="LunaEcho: your server, under the stars. One bot for moderation, welcomes, levels, tickets, music, voice rooms and more." width="100%">
 
-LunaEcho is a modular, all-in-one, open-source Discord community platform. A server enables only the
-modules it needs. The same codebase runs in three ways:
+<br>
 
-| Mode        | Hosted by | Bot identity | Status                                       |
-| ----------- | --------- | ------------ | -------------------------------------------- |
-| Self-Hosted | You       | Yours        | In development; the only mode this repo runs |
-| Cloud       | LunaEcho  | LunaEcho's   | Planned                                      |
-| Custom      | LunaEcho  | Yours        | Planned                                      |
+<a href="https://lunaecho.shadowokami.com"><img src="docs/readme/parts/pill-dashboard.png" alt="Dashboard: lunaecho.shadowokami.com" height="38"></a>
+<a href="https://shadowokami.com/LunaEcho"><img src="docs/readme/parts/pill-about.png" alt="About LunaEcho on shadowokami.com" height="38"></a>
+<a href="#self-hosting"><img src="docs/readme/parts/pill-selfhost.png" alt="Self-host with Docker Compose" height="38"></a>
+<a href="https://ko-fi.com/W7W31TOGEY"><img src="docs/readme/parts/pill-kofi.png" alt="Support me on Ko-fi" height="38"></a>
 
-> **Pre-release.** LunaEcho has no public release and is not accepting public servers. The roadmap
-> in [docs/roadmap.md](docs/roadmap.md) describes order, not dates.
+<br><br>
 
-## What works today
+<img src="https://img.shields.io/badge/license-AGPL--3.0-ff9ad0?labelColor=15121a" alt="License: AGPL-3.0">
+<img src="https://img.shields.io/badge/node-24%2B-b9a2ff?labelColor=15121a" alt="Node.js 24 or newer">
+<img src="https://img.shields.io/badge/discord.js-14-86d0ff?labelColor=15121a" alt="discord.js 14">
+<img src="https://img.shields.io/badge/postgresql-15%2B-b9a2ff?labelColor=15121a" alt="PostgreSQL 15 or newer">
 
-- Discord.js gateway, typed command registry, and one central interaction dispatcher
-- Components V2 panels for every user-facing response
-- `/status` for runtime diagnostics
-- `/modules list | enable | disable` to switch modules per server without losing their settings;
-  only essential modules (Moderation & Safety, Logs) are on by default
-- Bounded memory: the discord.js message cache is off and every cache has a size limit, which cut a
-  busy test guild from 23.6 MB to 0.13 MB ([measurements](docs/resource-measurements.md),
-  reproducible with `npm run bench`)
-- **Moderation & Safety**, the first module:
-  - `/moderation` opens the administrator-only settings dashboard
-  - `/moderate` runs warnings, timeouts, kicks, bans, unbans, and message purges, and shows the
-    case history
-  - AutoMod with Off, Relaxed, Balanced, and Strict profiles, ten tunable rules, a banned-word
-    filter, and channel and role exemptions
-- **Voice Rooms**: join-to-create lobbies (`/voice-rooms`) and owner controls (`/room rename, limit,
-lock, hide, permit, reject, kick, transfer, claim, info`); empty rooms are deleted, also after
-  downtime
-- **Music** through a Lavalink audio node: `/music play, skip, stop, pause, resume, volume, loop,
-shuffle, remove, queue, settings` with an optional DJ role ([docs/music.md](docs/music.md))
-- **Welcome & Onboarding**: welcome and goodbye messages, a welcome DM, autoroles, and a
-  verification button
-- **Roles**: self-assignable role menus with buttons or a drop-down
-- **Support & Tickets**: private ticket threads with claim, close, and text transcripts; Custom
-  also keeps full transcripts to read and search in the dashboard
-- **Levels & Rewards**: message and voice XP, role rewards, `/rank` and leaderboard
-- **Logs**: messages, members, server changes, voice, and moderation cases per channel
-- **Automation**: rules with keyword, join, or schedule triggers, conditions, and actions
-- **Social Notifications**: new YouTube videos (RSS, no key) and Twitch streams (optional app keys)
-- **Utilities**: `/remind` and `/info`
-- **Starboard**: messages that collect enough ⭐ reactions are reposted to a highlights channel
-- **Giveaways** (Custom): timed giveaways with a join button, optional role, and rerolls
-- **Birthdays**: members save day and month; announced in the server's time zone with a role for
-  the day
-- **Dashboard** with Discord login and a settings page for every module
-  ([docs/dashboard.md](docs/dashboard.md))
-- Stress, soak, and live load tests ([docs/testing.md](docs/testing.md))
-- PostgreSQL storage with versioned migrations applied at startup
-- Entitlements and plans resolved in one place, with a private-provider boundary for managed modes
+</div>
 
-All eleven version 1 modules, the Starboard, Giveaways, and Birthdays are implemented. Only Moderation & Safety and Logs are on by default;
-everything else is switched on per server in the dashboard. Slash commands are kept to six
-(`/info`, `/moderate`, `/music`, `/rank`, `/remind`, `/room`); everything else is configured in the
-dashboard or used through buttons on posted panels.
+<br>
 
-## Repository layout
+<img src="docs/readme/parts/head-about.png" alt="What it is" width="100%">
 
-```text
-apps/
-  bot/            the Discord bot process: Discord adapters, commands, stress tests
-  dashboard/      the Next.js web dashboard
-packages/
-  core/           module catalog, runtime modes, entitlements and plans, logging, caches
-  db/             PostgreSQL schema, generated migrations, connection, test database
-  modules/        Discord-independent module logic and storage, shared by bot and dashboard
-lavalink/         configuration for the Lavalink audio node
-docs/             specification, architecture, limits, testing, music, dashboard, roadmap
-```
+LunaEcho is a modular Discord bot for communities. A server turns on only the modules it needs and
+sets each one up on a web dashboard with a Discord login. Changes reach the bot within seconds, and
+members use LunaEcho through a few slash commands and buttons on the panels it posts.
 
-See [docs/architecture.md](docs/architecture.md) for how the pieces fit together.
+The same code runs three ways: as the shared **Cloud** bot, as your own managed **Custom** bot, or
+**self-hosted** on your own machine.
 
-## Local development
+<br>
 
-Requirements:
+<img src="docs/readme/parts/head-modules.png" alt="Modules" width="100%">
 
-- Node.js 24 or newer
-- PostgreSQL 15 or newer (the included Docker Compose file starts one)
-- a Discord application and bot token
-- for music: a Lavalink 4 node, which needs Java 17 or Docker ([docs/music.md](docs/music.md))
+<img src="docs/readme/parts/modules.png" alt="Modules. Keep it safe: Moderation, AutoMod, Logs, Verification. Bring people in: Welcome cards, Role menus, Tickets, Birthdays. Keep it lively: Levels, Voice rooms, Starboard, Reminders, and on Custom and self-hosted Music and Giveaways. Automate, on Custom and self-hosted: Automation rules, YouTube and Twitch alerts, Ticket transcripts." width="100%">
+
+<details>
+<summary><b>What each module does</b></summary>
+<br>
+
+| Module                   | What it does                                                                                                        |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| **Moderation & Safety**  | Warnings, timeouts, kicks, bans and purges with a case history; AutoMod with four profiles and a banned-word filter |
+| **Logs**                 | Messages, members, server changes, voice and moderation cases, each to its own channel                              |
+| **Welcome & Onboarding** | Welcome and goodbye messages with designed welcome cards, a welcome DM, autoroles and a verification button         |
+| **Roles**                | Self-assignable role menus with buttons or a drop-down                                                              |
+| **Support & Tickets**    | Private ticket threads with claim and close, and a transcript posted as a text file                                 |
+| **Levels & Rewards**     | Message and voice XP, role rewards, `/rank` and a leaderboard                                                       |
+| **Voice Rooms**          | Join-to-create lobbies; owners rename, limit, lock, hide and hand over their room from a panel                      |
+| **Starboard**            | Messages that collect enough ⭐ are reposted to a highlights channel                                                |
+| **Birthdays**            | Members save day and month; announced in the server's time zone, with a role for the day                            |
+| **Utilities**            | `/remind` and `/info`                                                                                               |
+| **Music**                | Playback from YouTube and more through a Lavalink node, with a queue, loop, shuffle and a DJ role                   |
+| **Giveaways**            | Timed giveaways with a join button, an optional required role and rerolls                                           |
+| **Automation**           | Rules with keyword, join or schedule triggers, conditions and actions                                               |
+| **Social Notifications** | New YouTube videos and Twitch streams posted to a channel                                                           |
+
+Custom and self-hosted servers also keep full ticket transcripts to search and reread on the
+dashboard. Only Moderation & Safety and Logs are on by default.
+
+</details>
+
+<br>
+
+<img src="docs/readme/parts/head-plans.png" alt="Ways to run it" width="100%">
+
+<p align="center">
+  <a href="https://lunaecho.shadowokami.com"><img src="docs/readme/parts/card-cloud.png" alt="Cloud: free and managed. Invite the shared LunaEcho bot and set it up on the dashboard." width="49%"></a>
+  <a href="https://lunaecho.shadowokami.com"><img src="docs/readme/parts/card-custom.png" alt="Custom: paid and managed. Your own bot with your name, avatar and token, run for you, with music, giveaways and full ticket transcripts." width="49%"></a>
+</p>
+<p align="center">
+  <a href="#self-hosting"><img src="docs/readme/parts/card-selfhosted.png" alt="Self-Hosted: free, on your server. The whole stack with Docker Compose, every module, no limits." width="49%"></a>
+  <a href="https://lunaecho.shadowokami.com"><img src="docs/readme/parts/card-dashboard.png" alt="Dashboard: one settings page per module, live previews, changes apply in seconds." width="49%"></a>
+</p>
+
+|                                      |         Cloud         |         Custom         |     Self-Hosted      |
+| ------------------------------------ | :-------------------: | :--------------------: | :------------------: |
+| Hosted by                            |       LunaEcho        |        LunaEcho        |         you          |
+| Bot name and avatar                  |      LunaEcho's       |         yours          |        yours         |
+| Community modules                    |          all          |          all           |         all          |
+| Music, Giveaways, Automation, Social |           –           |           ✓            |          ✓           |
+| Stored ticket transcripts            |           –           | newest 2,000 / server  |       no limit       |
+| Moderation history                   | 12,000 cases / server | 120,000 cases / server |       no limit       |
+| Price                                |         free          |          paid          | free (your hardware) |
+
+Why some modules are not in Cloud, and how the limits are worked out, is in
+[docs/tier-policy.md](docs/tier-policy.md).
+
+<br>
+
+<a id="self-hosting"></a>
+<img src="docs/readme/parts/head-selfhost.png" alt="Self-hosting" width="100%">
+
+You need Docker, a Discord application with a bot token, and the **Server Members** and **Message
+Content** intents switched on in the Discord developer portal.
 
 ```sh
+git clone https://github.com/ShadowOkami4/LunaEcho.git
+cd LunaEcho
+cp .env.example .env        # PowerShell: Copy-Item .env.example .env, then fill it in
+docker compose up -d        # PostgreSQL, Lavalink for music, and its YouTube helper
 npm install
-cp .env.example .env        # PowerShell: Copy-Item .env.example .env
-docker compose up -d        # starts PostgreSQL and Lavalink
 npm run dev                 # the bot
-npm run dashboard           # the dashboard in development mode on http://localhost:3000
-npm run dashboard:start     # the dashboard as a fast production build
+npm run dashboard:start     # the dashboard on http://localhost:3000
 ```
 
-`.env` lives in the repository root. The bot applies pending database migrations when it starts.
+The bot applies database migrations when it starts. Self-hosted LunaEcho includes every module with
+no storage limits. Music needs the Lavalink node from the Compose file; see
+[docs/music.md](docs/music.md).
 
-The Discord application needs the **Message Content Intent**. The bot role needs **View Channels**,
-**Read Message History**, **Manage Messages**, **Moderate Members**, **Kick Members**, and **Ban
-Members** for moderation, **Manage Channels**, **Manage Permissions**, **Move Members**, and
-**Connect** for voice rooms (room owners get **Priority Speaker** and **Video** only if the bot has
-them), **Manage Roles** for birthday roles, and **Connect** and **Speak** for music. It must sit above the members it moderates.
+<details>
+<summary><b>Permissions the bot's role needs</b></summary>
+<br>
 
-> `npm run commands:deploy -- --global` replaces the application's global commands. When `.env`
-> holds the token of a bot that is already public, deploy to the test server only.
+| For              | Permissions                                                                                                                                        |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Moderation       | View Channels, Read Message History, Manage Messages, Moderate Members, Kick Members, Ban Members; its role above the members it acts on           |
+| Voice rooms      | Manage Channels, Manage Permissions, Move Members, Connect in the lobby's category. Owners get Priority Speaker and Video only if the bot has them |
+| Birthdays, roles | Manage Roles, with its role above the roles it gives                                                                                               |
+| Music            | View Channel, Connect and Speak in the voice channel                                                                                               |
 
-Run the complete quality gate before committing:
+</details>
 
-```sh
-npm run check
-```
+<details>
+<summary><b>Slash commands</b></summary>
+<br>
 
-It checks formatting, lints, type-checks, runs every test, and builds every package. Tests need no
-database server: repository tests run the real migrations and SQL against an in-process PostgreSQL.
-
-### Slash commands
-
-Command deployment is separate from bot startup, so a restart never overwrites commands.
+LunaEcho keeps slash commands to six: `/info`, `/moderate`, `/music`, `/rank`, `/remind` and
+`/room`. Everything else is set up on the dashboard or used through buttons on posted panels.
+Deploying commands is separate from starting the bot, so a restart never overwrites them:
 
 ```sh
 npm run commands:deploy              # to DISCORD_DEVELOPMENT_GUILD_ID, updates immediately
 npm run commands:deploy -- --global  # replaces the global command set
 ```
 
-### Database changes
+</details>
 
-Edit `packages/db/src/schema.ts`, then generate a migration and commit it together with the schema:
+<br>
 
-```sh
-npm run db:generate
+<img src="docs/readme/parts/head-develop.png" alt="Development" width="100%">
+
+```text
+apps/
+  bot/            the Discord bot: Discord adapters, commands, modules, stress tests
+  dashboard/      the Next.js dashboard
+  orchestrator/   starts and stops Custom bots (managed hosting)
+packages/
+  core/           module catalog, runtime modes, plans and entitlements, logging, caches
+  db/             PostgreSQL schema, generated migrations, connection, test database
+  modules/        module logic and storage without Discord, shared by bot and dashboard
+lavalink/         configuration for the Lavalink audio node
+deploy/           Docker Compose files for Cloud and Custom hosting
+docs/             specification, architecture, limits, testing, music, dashboard, deployment
 ```
 
-### Discord smoke test
+Requirements: Node.js 24 or newer, and PostgreSQL 15 or newer (the Compose file starts one).
 
-With `DISCORD_DEVELOPMENT_GUILD_ID` set, `npm run smoke:discord` sends, edits, and reacts to one
-clearly marked panel in the development server to verify the live connection and permissions.
+```sh
+npm run check        # formatting, lint, type checks, every test, and every build
+npm run db:generate  # after editing packages/db/src/schema.ts: a new migration to commit with it
+```
 
-## Security boundary
+Tests need no database server: repository tests run the real migrations and SQL against an
+in-process PostgreSQL. With `DISCORD_DEVELOPMENT_GUILD_ID` set, `npm run smoke:discord` posts one
+marked panel to the development server to check the live connection and permissions.
 
-This repository only ever starts in Self-Hosted mode. Cloud and Custom verify subscriptions through
-an `EntitlementProvider` implemented in private infrastructure code, and there is deliberately no
-environment switch that unlocks a managed plan.
+<br>
 
-Never commit a Discord token, database password, billing secret, or provider credential. Logs redact
-token and connection-string fields and never contain message content or matched banned words.
+<img src="docs/readme/parts/head-docs.png" alt="Documentation" width="100%">
 
-## License and contributions
+| Document                                                  | About                                                          |
+| --------------------------------------------------------- | -------------------------------------------------------------- |
+| [architecture.md](docs/architecture.md)                   | How the packages fit together, modules, plans and entitlements |
+| [product-spec.md](docs/product-spec.md)                   | The modules and what each one covers                           |
+| [tier-policy.md](docs/tier-policy.md)                     | What Cloud, Custom and Self-Hosted include, and the limits     |
+| [dashboard.md](docs/dashboard.md)                         | Dashboard setup, pages and security                            |
+| [music.md](docs/music.md)                                 | Running Lavalink and keeping YouTube working                   |
+| [deployment.md](docs/deployment.md)                       | How Cloud and Custom are deployed                              |
+| [testing.md](docs/testing.md)                             | Unit, stress, soak and live load tests                         |
+| [resource-measurements.md](docs/resource-measurements.md) | Memory and CPU measurements                                    |
+
+<br>
+
+<img src="docs/readme/parts/head-made.png" alt="How it's made" width="100%">
+
+> [!NOTE]
+> **On AI-assisted development.** LunaEcho is written with AI coding assistants. I decide what it
+> does, review the changes, and run it on my own servers. Every change has to pass formatting,
+> lint, type checks and the full test suite before it ships.
+
+Memory stays bounded: the discord.js message cache is off and every cache has a size limit, which
+cut a busy test server from 23.6 MB to 0.13 MB ([measurements](docs/resource-measurements.md)). Logs
+never contain tokens, connection strings, message content or matched banned words.
+
+<br>
+
+<img src="docs/readme/parts/head-license.png" alt="License" width="100%">
 
 LunaEcho is licensed under the [GNU Affero General Public License v3.0](LICENSE). Anyone may run,
-modify, and host it; whoever offers a modified version as a network service must publish those
-modifications under the same license.
+modify and host it; whoever offers a modified version as a network service must publish those
+changes under the same license.
 
-External code contributions are not being accepted yet, because a contributor agreement has to be in
-place first. Bug reports and ideas are welcome once the repository is public.
+Code contributions are not accepted yet, because a contributor agreement has to be in place first.
+Bug reports and ideas are welcome in the issues. Never put a Discord token, database password or
+other secret in an issue or a commit.
+
+<br>
+
+<img src="docs/readme/parts/footer.png" alt="Your server. Under the stars. lunaecho.shadowokami.com" width="100%">
