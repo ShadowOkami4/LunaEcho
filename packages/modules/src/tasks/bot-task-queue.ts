@@ -13,6 +13,8 @@ export interface BotTaskPayloads {
   "post-role-menu": Readonly<{ menuId: string }>;
   /** The menu itself is already deleted, so its posted message is passed along. */
   "remove-role-menu": Readonly<{ channelId: string; messageId: string }>;
+  /** Post or replace the panel where members save their birthday. */
+  "post-birthday-panel": Readonly<Record<string, never>>;
   /** Post a giveaway the dashboard created. */
   "post-giveaway": Readonly<{ giveawayId: number }>;
   /** End a giveaway now, or draw new winners for one that ended. */

@@ -84,6 +84,13 @@ export const sectionGroups: readonly SectionGroup[] = [
         moduleId: "starboard",
       },
       {
+        description: "Announces birthdays and gives a role for the day.",
+        href: "/birthdays",
+        icon: "cake",
+        label: "Birthdays",
+        moduleId: "birthdays",
+      },
+      {
         description: "Timed giveaways with a join button and random winners.",
         href: "/giveaways",
         icon: "redeem",

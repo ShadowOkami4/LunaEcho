@@ -98,6 +98,8 @@ export type SimulatedVoicePlatformOptions = Readonly<{
  */
 export class SimulatedVoicePlatform implements VoiceRoomPlatform {
   public apiCalls = 0;
+  /** Permissions the simulated bot lacks, to test how missing permissions are handled. */
+  public missingPermissions: readonly string[] = [];
   private readonly channels = new Map<string, SimulatedChannel>();
   private readonly connections = new Map<string, string>();
   /** Indexed by channel so occupancy checks stay constant-time under load. */
@@ -157,6 +159,10 @@ export class SimulatedVoicePlatform implements VoiceRoomPlatform {
 
   public memberChannelId(guildId: string, userId: string): string | null {
     return this.channelOf(guildId, userId);
+  }
+
+  public missingRoomPermissions(): readonly string[] {
+    return this.missingPermissions;
   }
 
   public async createRoom(request: CreateRoomRequest): Promise<string> {

@@ -12,6 +12,7 @@ export const moduleIds = [
   "utilities",
   "starboard",
   "giveaways",
+  "birthdays",
 ] as const;
 
 export type ModuleId = (typeof moduleIds)[number];
@@ -123,6 +124,13 @@ export const moduleCatalog = [
     displayName: "Giveaways",
     enabledByDefault: false,
     id: "giveaways",
+    status: "available",
+  },
+  {
+    description: "Announces members' birthdays and gives them a birthday role for the day.",
+    displayName: "Birthdays",
+    enabledByDefault: false,
+    id: "birthdays",
     status: "available",
   },
 ] as const satisfies readonly ModuleDescriptor[];

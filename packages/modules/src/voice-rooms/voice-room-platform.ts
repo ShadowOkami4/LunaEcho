@@ -34,6 +34,11 @@ export interface VoiceRoomPlatform {
    * be ahead of the event being handled when a member hops between channels quickly.
    */
   memberChannelId(guildId: string, userId: string): string | null;
+  /**
+   * Permissions the bot needs to create rooms for this lobby but does not have, by name. Empty
+   * when rooms can be created.
+   */
+  missingRoomPermissions(request: CreateRoomRequest): readonly string[];
   moveMember(guildId: string, userId: string, channelId: string): Promise<void>;
   /** Member ids currently connected to a channel, read from the voice state cache. */
   occupantIds(guildId: string, channelId: string): readonly string[];

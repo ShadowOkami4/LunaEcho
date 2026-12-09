@@ -21,6 +21,7 @@ import {
   StarboardService,
   TicketTranscriptService,
   GiveawayService,
+  BirthdayService,
   ModerationSettingsService,
   ModuleSettingsService,
   MusicSettingsService,
@@ -44,6 +45,7 @@ export type DashboardServices = Readonly<{
   logs: LogSettingsService;
   starboard: StarboardService;
   giveaways: GiveawayService;
+  birthdays: BirthdayService;
   ticketTranscripts: TicketTranscriptService;
   moderationCases: ModerationActionService;
   moderationSettings: ModerationSettingsService;
@@ -98,6 +100,7 @@ async function createServices(options: ServiceOptions): Promise<DashboardService
     logs: new LogSettingsService(db),
     starboard: new StarboardService(db),
     giveaways: new GiveawayService(db),
+    birthdays: new BirthdayService(db),
     ticketTranscripts: new TicketTranscriptService(db),
     moderationCases: new ModerationActionService(
       new DrizzleModerationCaseRepository(db),

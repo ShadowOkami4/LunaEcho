@@ -41,7 +41,7 @@ export default async function VoiceRoomsPage({
       <Card
         icon="headphones"
         title="Lobbies"
-        description={`Joining a lobby opens a private room for that member. ${lobbies.length}/${maximumLobbiesPerGuild} lobbies · ${rooms.length} rooms open now.`}
+        description={`Joining a lobby opens a private room for that member. LunaEcho needs Manage Channels, Manage Permissions, Move Members, and Connect in the lobby's category. ${lobbies.length}/${maximumLobbiesPerGuild} lobbies · ${rooms.length} rooms open now.`}
       >
         {lobbies.length === 0 ? (
           <p className="text-sm text-muted">No lobbies yet. Pick a voice channel below.</p>
