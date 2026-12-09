@@ -88,6 +88,20 @@ export default async function OverviewPage({
     (left, right) =>
       (order.indexOf(left.module.id) + 1 || 99) - (order.indexOf(right.module.id) + 1 || 99),
   );
+  // The sidebar's groups; modules without a settings page (Utilities) join the last one.
+  const groups = sectionGroups
+    .map((group) => ({
+      label: group.label,
+      modules: modules.filter((state) =>
+        group.sections.some((section) => section.moduleId === state.module.id),
+      ),
+    }))
+    .filter((group) => group.modules.length > 0);
+  const grouped = new Set(groups.flatMap((group) => group.modules.map((state) => state.module.id)));
+  const ungrouped = modules.filter((state) => !grouped.has(state.module.id));
+  if (ungrouped.length > 0) {
+    groups.push({ label: "More", modules: ungrouped });
+  }
   const locked = states.filter(
     (state) =>
       state.module.status === "available" && !entitlement.capabilities.has(state.module.id),
@@ -177,72 +191,90 @@ export default async function OverviewPage({
       </div>
 
       <div className="grid gap-4 2xl:grid-cols-[minmax(0,1.6fr)_minmax(22rem,1fr)]">
-        <section className="glass flex flex-col gap-4 rounded-m3-xl-inc p-5 sm:p-6">
+        <section className="glass flex flex-col gap-5 rounded-m3-xl-inc p-5 sm:p-6">
           <header className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="display text-[2rem]">Modules</h2>
-            <span className="text-xs text-faint">A module that is off keeps its settings.</span>
+            <span className="text-xs text-faint">
+              {running} of {states.length} on · a module that is off keeps its settings.
+            </span>
           </header>
-          <ul className="grid gap-2.5 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-2">
-            {modules.map(({ enabled, module }, index) => {
-              const included = entitlement.capabilities.has(module.id);
-              const href = settingsPage.get(module.id);
-              const usable = module.status === "available" && included;
-              const name = (
-                <span className="flex items-center gap-1 text-sm font-bold">
-                  {module.displayName}
-                  {href !== undefined && <Icon name="chevronRight" className="size-4 text-faint" />}
+          {groups.map((group) => (
+            <div key={group.label} className="flex flex-col gap-2.5">
+              <p className="flex items-center gap-2 text-xs font-semibold text-faint">
+                <span className="label uppercase">{group.label}</span>
+                <span className="h-px flex-1 bg-white/6" />
+                <span>
+                  {group.modules.filter((state) => state.enabled).length} of {group.modules.length}{" "}
+                  on
                 </span>
-              );
+              </p>
+              <ul className="grid gap-2.5 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-2">
+                {group.modules.map(({ enabled, module }) => {
+                  const index = modules.findIndex((state) => state.module.id === module.id);
 
-              return (
-                <li
-                  key={module.id}
-                  style={delay(Math.min(index, 11) * 30)}
-                  className={`rise flex items-center gap-3 rounded-m3-lg bg-on-surface/3 p-3.5 shadow-edge transition-colors hover:bg-on-surface/5 ${
-                    usable ? "" : "opacity-60"
-                  }`}
-                >
-                  <span
-                    className={`grid size-10 shrink-0 place-items-center rounded-[13px] transition-colors ${
-                      enabled && usable
-                        ? `icon-tile-on ${tiles[index % tiles.length]}`
-                        : "icon-tile-off"
-                    }`}
-                  >
-                    <Icon name={moduleIcons[module.id] ?? "apps"} className="size-5" />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    {href === undefined ? (
-                      name
-                    ) : (
-                      <Link href={`${base}${href}`} className="hover:text-primary">
-                        {name}
-                      </Link>
-                    )}
-                    <p className="truncate text-xs text-faint">{module.description}</p>
-                  </div>
-                  {module.status === "planned" ? (
-                    <span className="text-xs font-semibold text-faint">Later</span>
-                  ) : !included ? (
-                    <span className="inline-flex h-7 items-center gap-1 rounded-full bg-tertiary/12 px-2.5 text-xs font-semibold text-tertiary">
-                      <Icon name="lock" className="size-3.5" />
-                      Custom
+                  const included = entitlement.capabilities.has(module.id);
+                  const href = settingsPage.get(module.id);
+                  const usable = module.status === "available" && included;
+                  const name = (
+                    <span className="flex items-center gap-1 text-sm font-bold">
+                      {module.displayName}
+                      {href !== undefined && (
+                        <Icon name="chevronRight" className="size-4 text-faint" />
+                      )}
                     </span>
-                  ) : (
-                    <form action={setModuleEnabled}>
-                      <HiddenGuild scope={scope} />
-                      <input type="hidden" name="moduleId" value={module.id} />
-                      <input type="hidden" name="enabled" value={String(!enabled)} />
-                      <Switch
-                        label={`${module.displayName}: ${enabled ? "on" : "off"}`}
-                        on={enabled}
-                      />
-                    </form>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
+                  );
+
+                  return (
+                    <li
+                      key={module.id}
+                      style={delay(Math.min(index, 11) * 30)}
+                      className={`rise flex items-center gap-3 rounded-m3-lg bg-on-surface/3 p-3.5 shadow-edge transition-colors hover:bg-on-surface/5 ${
+                        usable ? "" : "opacity-60"
+                      }`}
+                    >
+                      <span
+                        className={`grid size-10 shrink-0 place-items-center rounded-[13px] transition-colors ${
+                          enabled && usable
+                            ? `icon-tile-on ${tiles[index % tiles.length]}`
+                            : "icon-tile-off"
+                        }`}
+                      >
+                        <Icon name={moduleIcons[module.id] ?? "apps"} className="size-5" />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        {href === undefined ? (
+                          name
+                        ) : (
+                          <Link href={`${base}${href}`} className="hover:text-primary">
+                            {name}
+                          </Link>
+                        )}
+                        <p className="truncate text-xs text-faint">{module.description}</p>
+                      </div>
+                      {module.status === "planned" ? (
+                        <span className="text-xs font-semibold text-faint">Later</span>
+                      ) : !included ? (
+                        <span className="inline-flex h-7 items-center gap-1 rounded-full bg-tertiary/12 px-2.5 text-xs font-semibold text-tertiary">
+                          <Icon name="lock" className="size-3.5" />
+                          Custom
+                        </span>
+                      ) : (
+                        <form action={setModuleEnabled}>
+                          <HiddenGuild scope={scope} />
+                          <input type="hidden" name="moduleId" value={module.id} />
+                          <input type="hidden" name="enabled" value={String(!enabled)} />
+                          <Switch
+                            label={`${module.displayName}: ${enabled ? "on" : "off"}`}
+                            on={enabled}
+                          />
+                        </form>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
         </section>
 
         <div className="grid content-start gap-4 xl:grid-cols-2 2xl:grid-cols-1">
@@ -303,7 +335,7 @@ export default async function OverviewPage({
                 {locked.map((state) => state.module.displayName).join(", ")} come with Custom.
               </h2>
               <p className="mt-2 text-sm text-muted">
-                Custom runs LunaEcho as your own bot, with all eleven modules.
+                Custom runs LunaEcho as your own bot, with all {states.length} modules.
               </p>
               <a
                 href="https://shadowokami.com/LunaEcho#pricing"

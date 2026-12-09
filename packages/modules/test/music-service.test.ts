@@ -170,6 +170,26 @@ describe("MusicService", () => {
     });
   });
 
+  it("says why it cannot join a voice channel instead of timing out", async () => {
+    const { backend, service } = createPlayer();
+
+    await expect(
+      service.play(
+        guildId,
+        { ...listener, voiceChannelBlockers: ["View Channel", "Connect"] },
+        "song",
+      ),
+    ).resolves.toEqual({ kind: "cannot-join", reasons: ["View Channel", "Connect"] });
+    expect(backend.connectedPlayers).toBe(0);
+
+    // Discord never confirms the connection: the request fails cleanly and the slot is freed.
+    backend.connect = () => Promise.reject(new Error("The voice connection is not established"));
+    await expect(service.play(guildId, listener, "song")).resolves.toEqual({
+      kind: "connect-failed",
+    });
+    expect(service.getSession(guildId)).toBeUndefined();
+  });
+
   it("never exceeds the session limit when many guilds connect at once", async () => {
     // Found by the stress test: slow connects let concurrent guilds pass the limit check.
     const backend = new SimulatedMusicBackend({ latencyMilliseconds: 5 });
