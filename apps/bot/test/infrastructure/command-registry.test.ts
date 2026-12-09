@@ -7,13 +7,14 @@ import {
 import { describe, expect, it } from "vitest";
 
 import {
+  CommandDefinitionDriftError,
   CommandRegistry,
   DuplicateCommandError,
 } from "../../src/infrastructure/discord/commands/command-registry.js";
 import { ComponentInteractionRegistry } from "../../src/infrastructure/discord/commands/component-interaction-registry.js";
 import { createCommandDefinitions } from "../../src/modules/command-definitions.js";
 import { MusicPanelHandler } from "../../src/modules/music/music-panel-handler.js";
-import { infoCommand } from "../../src/modules/system/info-command.js";
+import { infoCommand, infoCommandData } from "../../src/modules/system/info-command.js";
 import { RoomPanelHandler } from "../../src/modules/voice-rooms/room-panel-handler.js";
 
 describe("commands", () => {
@@ -46,5 +47,19 @@ describe("commands", () => {
 
   it("rejects duplicate command names at startup", () => {
     expect(() => new CommandRegistry([infoCommand, infoCommand])).toThrow(DuplicateCommandError);
+  });
+
+  it("rejects a command list that drifted from the registered handlers", () => {
+    const registry = new CommandRegistry([infoCommand]);
+
+    expect(() => {
+      registry.assertMatches([infoCommandData]);
+    }).not.toThrow();
+    expect(() => {
+      registry.assertMatches([]);
+    }).toThrow(/Missing from createCommandDefinitions: info/);
+    expect(() => {
+      registry.assertMatches(createCommandDefinitions());
+    }).toThrow(CommandDefinitionDriftError);
   });
 });

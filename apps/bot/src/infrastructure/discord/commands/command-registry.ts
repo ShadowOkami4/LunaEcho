@@ -9,6 +9,30 @@ export class DuplicateCommandError extends Error {
   }
 }
 
+/**
+ * The commands the running bot handles differ from the list deployed to Discord, usually because a
+ * new command was added to a module but not to `createCommandDefinitions`.
+ */
+export class CommandDefinitionDriftError extends Error {
+  public constructor(
+    public readonly notDeployed: readonly string[],
+    public readonly notHandled: readonly string[],
+  ) {
+    super(
+      [
+        "Registered commands and deployed command definitions differ.",
+        notDeployed.length > 0
+          ? `Missing from createCommandDefinitions: ${notDeployed.join(", ")}.`
+          : "",
+        notHandled.length > 0 ? `Deployed without a handler: ${notHandled.join(", ")}.` : "",
+      ]
+        .filter((part) => part.length > 0)
+        .join(" "),
+    );
+    this.name = "CommandDefinitionDriftError";
+  }
+}
+
 export class CommandRegistry {
   private readonly commandsByName: ReadonlyMap<string, ChatInputCommand>;
 
@@ -32,5 +56,16 @@ export class CommandRegistry {
 
   public definitions(): readonly RESTPostAPIChatInputApplicationCommandsJSONBody[] {
     return [...this.commandsByName.values()].map((command) => command.data);
+  }
+
+  /** Throws when the deployable definitions and the registered handlers name different commands. */
+  public assertMatches(deployed: readonly RESTPostAPIChatInputApplicationCommandsJSONBody[]): void {
+    const deployedNames = new Set(deployed.map((definition) => definition.name));
+    const notDeployed = [...this.commandsByName.keys()].filter((name) => !deployedNames.has(name));
+    const notHandled = [...deployedNames].filter((name) => !this.commandsByName.has(name));
+
+    if (notDeployed.length > 0 || notHandled.length > 0) {
+      throw new CommandDefinitionDriftError(notDeployed.sort(), notHandled.sort());
+    }
   }
 }

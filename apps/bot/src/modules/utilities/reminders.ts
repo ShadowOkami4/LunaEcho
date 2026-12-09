@@ -169,34 +169,15 @@ export class ReminderPanelHandler implements ComponentInteractionHandler {
   }
 }
 
-const deliveryIntervalMilliseconds = 15_000;
+export const reminderDeliveryIntervalMilliseconds = 15_000;
 
 /** Sends due reminders in their channel, or by direct message when the channel is gone. */
 export class ReminderDelivery {
-  private timer: ReturnType<typeof setInterval> | undefined;
-
   public constructor(
     private readonly service: ReminderService,
     private readonly client: Client,
     private readonly logger: AppLogger,
   ) {}
-
-  public start(): void {
-    this.timer = setInterval(() => {
-      void this.deliverDue().catch((error: unknown) => {
-        this.logger.error({ err: toError(error) }, "Delivering reminders failed");
-      });
-    }, deliveryIntervalMilliseconds);
-    this.timer.unref();
-  }
-
-  public close(): Promise<void> {
-    if (this.timer !== undefined) {
-      clearInterval(this.timer);
-    }
-
-    return Promise.resolve();
-  }
 
   public async deliverDue(): Promise<number> {
     const due = await this.service.takeDue(100);

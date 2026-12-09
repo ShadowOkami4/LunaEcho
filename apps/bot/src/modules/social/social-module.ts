@@ -20,9 +20,6 @@ const offline = "offline";
 
 /** Checks followed creators and announces new videos and streams. */
 export class SocialPoller {
-  private running = false;
-  private timer: ReturnType<typeof setInterval> | undefined;
-
   public constructor(
     private readonly feeds: SocialFeedService,
     private readonly client: Client,
@@ -31,40 +28,12 @@ export class SocialPoller {
     private readonly logger: AppLogger,
   ) {}
 
-  public start(): void {
-    this.timer = setInterval(() => {
-      void this.poll();
-    }, pollIntervalMilliseconds);
-    this.timer.unref();
-    void this.poll();
-  }
-
-  public close(): Promise<void> {
-    if (this.timer !== undefined) {
-      clearInterval(this.timer);
-    }
-
-    return Promise.resolve();
-  }
-
+  /** One round over every due feed. The periodic job skips a round while one is still busy. */
   public async poll(): Promise<void> {
-    // A slow feed must not let polls pile up.
-    if (this.running) {
-      return;
-    }
+    await this.pollYouTube();
 
-    this.running = true;
-
-    try {
-      await this.pollYouTube();
-
-      if (this.twitch !== undefined) {
-        await this.pollTwitch(this.twitch);
-      }
-    } catch (error) {
-      this.logger.error({ err: toError(error) }, "Checking social feeds failed");
-    } finally {
-      this.running = false;
+    if (this.twitch !== undefined) {
+      await this.pollTwitch(this.twitch);
     }
   }
 
@@ -171,11 +140,14 @@ export function createSocialModule(
   );
 
   return {
+    jobs: [
+      {
+        intervalMilliseconds: pollIntervalMilliseconds,
+        name: "social.feeds",
+        run: () => poller.poll(),
+        runOnStart: true,
+      },
+    ],
     name: "social-notifications",
-    onReady: () => {
-      poller.start();
-      return Promise.resolve();
-    },
-    resources: [poller],
   };
 }

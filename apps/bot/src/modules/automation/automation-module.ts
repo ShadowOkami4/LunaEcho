@@ -33,7 +33,6 @@ export class AutomationRunner {
     maximumEntries: 50_000,
     ttlMilliseconds: 86_400_000,
   });
-  private timer: ReturnType<typeof setInterval> | undefined;
 
   public constructor(
     private readonly rules: AutomationService,
@@ -41,23 +40,6 @@ export class AutomationRunner {
     private readonly moduleRuns: (guildId: string) => Promise<boolean>,
     private readonly logger: AppLogger,
   ) {}
-
-  public start(): void {
-    this.timer = setInterval(() => {
-      void this.runScheduled().catch((error: unknown) => {
-        this.logger.error({ err: toError(error) }, "Running scheduled automations failed");
-      });
-    }, scheduleIntervalMilliseconds);
-    this.timer.unref();
-  }
-
-  public close(): Promise<void> {
-    if (this.timer !== undefined) {
-      clearInterval(this.timer);
-    }
-
-    return Promise.resolve();
-  }
 
   public async runScheduled(): Promise<void> {
     for (const rule of await this.rules.takeDueScheduled()) {
@@ -208,11 +190,13 @@ export function createAutomationModule(context: ModuleContext, database: LunaDat
         },
       },
     ],
+    jobs: [
+      {
+        intervalMilliseconds: scheduleIntervalMilliseconds,
+        name: "automation.scheduled",
+        run: () => runner.runScheduled(),
+      },
+    ],
     name: "automation",
-    onReady: () => {
-      runner.start();
-      return Promise.resolve();
-    },
-    resources: [runner],
   };
 }

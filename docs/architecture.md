@@ -4,13 +4,14 @@
 
 LunaEcho is an npm workspace written in strict TypeScript (ES modules, Node.js 24+).
 
-| Package               | Purpose                                                                                   | May depend on     |
-| --------------------- | ----------------------------------------------------------------------------------------- | ----------------- |
-| `@lunaecho/core`      | Module catalog, runtime modes, entitlements and plans, logging, caches, locks             | nothing           |
-| `@lunaecho/db`        | PostgreSQL schema (Drizzle), generated migrations, connection, test database              | core              |
-| `@lunaecho/modules`   | Module logic and storage without Discord: moderation, voice rooms, music, module switches | core, db          |
-| `@lunaecho/bot`       | The Discord bot: gateway, commands, Discord and Lavalink adapters                         | core, db, modules |
-| `@lunaecho/dashboard` | The Next.js dashboard                                                                     | core, db, modules |
+| Package                  | Purpose                                                                                   | May depend on     |
+| ------------------------ | ----------------------------------------------------------------------------------------- | ----------------- |
+| `@lunaecho/core`         | Module catalog, runtime modes, entitlements and plans, logging, caches, locks             | nothing           |
+| `@lunaecho/db`           | PostgreSQL schema (Drizzle), generated migrations, connection, test database              | core              |
+| `@lunaecho/modules`      | Module logic and storage without Discord: moderation, voice rooms, music, module switches | core, db          |
+| `@lunaecho/bot`          | The Discord bot: gateway, commands, Discord and Lavalink adapters                         | core, db, modules |
+| `@lunaecho/dashboard`    | The Next.js dashboard                                                                     | core, db, modules |
+| `@lunaecho/orchestrator` | Runs Custom bots: one container and database per bot, token secrets, daily usage          | core, db, modules |
 
 Everything that decides _what_ happens lives in `@lunaecho/modules` and talks to the outside world
 through small interfaces. The bot implements them with discord.js and Lavalink; tests and the load
@@ -34,11 +35,9 @@ apps/bot/src/
   config/               validated environment configuration
   infrastructure/
     discord/            client, gateway events, command registry, interaction dispatcher, panels
-  modules/
-    moderation/         message filters, AutoMod detector, Discord notifications, commands
-    music/              Lavalink backend, listener tracking, /music
-    system/             /status and /modules
-    voice-rooms/        Discord platform adapter, voice events, /voice-rooms and /room
+    tasks/              dashboard task runner and periodic jobs
+  modules/              one folder per module; each exports a create…Module factory
+    command-definitions.ts  the slash commands deployed to Discord
   scripts/              command deployment and the Discord smoke test
 apps/bot/bench/         micro-benchmarks
 apps/bot/stress/        stress, soak, and live load tests
@@ -49,6 +48,30 @@ passes through `InteractionDispatcher`, which enforces in order: server-only com
 Discord permissions, the plan (entitlements), and whether the module is enabled in that server.
 Gateway events (messages, voice states, deleted channels, ready) are fanned out by `DiscordGateway`,
 which isolates handler failures from each other.
+
+## Adding a feature to the bot
+
+Each module is a factory that returns a `BotModule` (`infrastructure/discord/bot-module.ts`) and
+declares what it contributes; `create-application.ts` wires every part, so a module never touches
+the gateway, registries, or timers directly.
+
+| Field             | Use it for                                                                       |
+| ----------------- | -------------------------------------------------------------------------------- |
+| `commands`        | Slash commands. Also add the command's data to `modules/command-definitions.ts`. |
+| `components`      | Buttons, selects, and modals, routed by `customId` prefix                        |
+| `messageHandlers` | Guild messages, in module order; AutoMod may stop the chain                      |
+| `listeners`       | Any other discord.js event, via `listen(event, name, handler)`                   |
+| `jobs`            | Repeating work (`intervalMilliseconds`, `run`); overlapping runs are skipped     |
+| `tasks`           | Work the dashboard queues by kind; each kind belongs to one module               |
+| `invalidate`      | Dropping cached settings when the dashboard saved a change                       |
+| `onReady`         | One-off work once the client is ready                                            |
+| `resources`       | Anything else that must be closed on shutdown                                    |
+
+Startup fails fast on mistakes that would otherwise go unnoticed: two commands with one name, two
+handlers for one component prefix or task kind, and a command that is registered but missing from
+`command-definitions.ts` (or the reverse), which would leave Discord and the bot out of step. Guard
+per-guild work with `context.moduleRuns(guildId, moduleId)` so plans and module switches apply.
+Logic that needs no Discord belongs in `@lunaecho/modules`, where the dashboard can share it.
 
 ## Modules and plans
 
@@ -102,7 +125,5 @@ occupancy is read from voice states, never from the size-limited member cache.
   bot process may run per token.
 - Sharding across several bot processes
 - S3-compatible object storage
-- A Docker image for the bot and dashboard; `docker-compose.yml` starts PostgreSQL and Lavalink
 - Per-server slash command registration; a disabled module's commands stay visible and answer with
   a "module disabled" notice
-- The secrets system and encrypted token storage required by Custom
