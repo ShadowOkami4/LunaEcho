@@ -10,6 +10,7 @@ export const moduleIds = [
   "automation",
   "social-notifications",
   "utilities",
+  "starboard",
 ] as const;
 
 export type ModuleId = (typeof moduleIds)[number];
@@ -106,6 +107,13 @@ export const moduleCatalog = [
     displayName: "Utilities",
     enabledByDefault: false,
     id: "utilities",
+    status: "available",
+  },
+  {
+    description: "Reposts messages that collect enough star reactions to a highlights channel.",
+    displayName: "Starboard",
+    enabledByDefault: false,
+    id: "starboard",
     status: "available",
   },
 ] as const satisfies readonly ModuleDescriptor[];

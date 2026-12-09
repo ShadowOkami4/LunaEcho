@@ -6,6 +6,7 @@ import {
   applyLevelUp,
   createRankCommand,
   LeaderboardPanelHandler,
+  voiceTickMilliseconds,
   VoiceXpTicker,
 } from "./levels.js";
 
@@ -52,11 +53,13 @@ export function createLevelsModule(context: ModuleContext, database: LunaDatabas
         },
       },
     ],
+    jobs: [
+      {
+        intervalMilliseconds: voiceTickMilliseconds,
+        name: "levels.voice-xp",
+        run: () => ticker.tick(),
+      },
+    ],
     name: "levels",
-    onReady: () => {
-      ticker.start();
-      return Promise.resolve();
-    },
-    resources: [ticker],
   };
 }

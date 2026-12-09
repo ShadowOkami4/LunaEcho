@@ -248,3 +248,4 @@ export * from "./tables/automation.js";
 export * from "./tables/social.js";
 export * from "./tables/welcome-cards.js";
 export * from "./tables/custom-bots.js";
+export * from "./tables/starboard.js";

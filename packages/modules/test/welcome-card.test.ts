@@ -11,6 +11,9 @@ import {
   WelcomeCardImageError,
   WelcomeCardInputError,
   WelcomeCardService,
+  welcomeCardBackgrounds,
+  welcomeCardInitials,
+  welcomeCardLayouts,
   welcomeCardSize,
 } from "../src/index.js";
 
@@ -25,8 +28,26 @@ function picture(width: number, height: number, color = "#3366ff"): Buffer {
 const content = { displayName: "alice", subtitle: "Member #12 of Luna", title: "Welcome, alice!" };
 
 describe("renderWelcomeCard", () => {
-  it("draws a PNG card in both layouts, with and without an avatar", async () => {
-    for (const layout of ["centered", "left"] as const) {
+  it("draws every built-in background", async () => {
+    for (const background of welcomeCardBackgrounds) {
+      const png = await renderWelcomeCard({
+        content,
+        design: { ...defaultWelcomeCard, background },
+      });
+
+      expect((await loadImage(png)).width).toBe(welcomeCardSize.width);
+    }
+  });
+
+  it("takes initials from letters and digits only, since the font has no emoji", () => {
+    expect(welcomeCardInitials("alice")).toBe("AL");
+    expect(welcomeCardInitials("🥒 Gurken")).toBe("GU");
+    expect(welcomeCardInitials("Ölf")).toBe("ÖL");
+    expect(welcomeCardInitials("🌙✨")).toBe("?");
+  });
+
+  it("draws a PNG card in every layout, with and without an avatar", async () => {
+    for (const layout of welcomeCardLayouts) {
       for (const avatar of [undefined, picture(128, 128)]) {
         const png = await renderWelcomeCard({
           content: { ...content, avatar },

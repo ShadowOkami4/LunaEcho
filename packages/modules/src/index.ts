@@ -176,6 +176,20 @@ export {
   type LogSettings,
 } from "./logs/log-settings.js";
 export {
+  decideStarboard,
+  defaultStarboardEmoji,
+  isStarboardEmoji,
+  maximumStarboardIgnoredChannels,
+  maximumStarboardThreshold,
+  minimumStarboardThreshold,
+  normalizeStarboardEmoji,
+  StarboardInputError,
+  StarboardService,
+  type StarboardDecision,
+  type StarboardPost,
+  type StarboardSettings,
+} from "./starboard/starboard-service.js";
+export {
   maximumAutoroles,
   maximumWelcomeMessageLength,
   renderWelcomeTemplate,
@@ -255,6 +269,7 @@ export {
   renderWelcomeCard,
   welcomeCardBackgrounds,
   WelcomeCardImageError,
+  welcomeCardInitials,
   welcomeCardLayouts,
   welcomeCardSize,
   type WelcomeCardBackground,

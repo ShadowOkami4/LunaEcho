@@ -27,7 +27,7 @@ describe("planCatalog", () => {
 describe("moduleCatalog", () => {
   it("describes each version 1 module exactly once", () => {
     expect(moduleCatalog.map((module) => module.id)).toEqual(moduleIds);
-    expect(moduleCatalog).toHaveLength(11);
+    expect(moduleCatalog).toHaveLength(12);
   });
 
   it("switches on only the essential modules by default", () => {

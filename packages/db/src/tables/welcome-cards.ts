@@ -12,7 +12,7 @@ export const welcomeCards = pgTable("welcome_cards", {
   guildId: text("guild_id").primaryKey(),
   welcomeEnabled: boolean("welcome_enabled").notNull().default(false),
   goodbyeEnabled: boolean("goodbye_enabled").notNull().default(false),
-  layout: text("layout", { enum: ["centered", "left"] }).notNull(),
+  layout: text("layout", { enum: ["centered", "left", "glass", "spotlight"] }).notNull(),
   background: text("background").notNull(),
   accentColor: text("accent_color").notNull(),
   textColor: text("text_color").notNull(),

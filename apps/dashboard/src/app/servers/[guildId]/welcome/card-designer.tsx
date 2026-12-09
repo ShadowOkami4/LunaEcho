@@ -48,6 +48,43 @@ const backgrounds = [
     swatch:
       "radial-gradient(circle at 10% 90%, rgba(255,170,110,.7), transparent 55%), radial-gradient(circle at 90% 10%, rgba(255,133,210,.6), transparent 55%), #2a1219",
   },
+  {
+    id: "ocean",
+    label: "Ocean",
+    swatch:
+      "radial-gradient(circle at 20% 110%, rgba(40,140,220,.75), transparent 60%), radial-gradient(circle at 85% 5%, rgba(90,230,230,.5), transparent 55%), #07141f",
+  },
+  {
+    id: "forest",
+    label: "Forest",
+    swatch:
+      "radial-gradient(circle at 15% 85%, rgba(90,200,120,.6), transparent 55%), radial-gradient(circle at 90% 15%, rgba(200,230,140,.4), transparent 55%), #0c1610",
+  },
+  {
+    id: "ember",
+    label: "Ember",
+    swatch:
+      "radial-gradient(circle at 50% 120%, rgba(255,90,50,.75), transparent 60%), radial-gradient(circle at 5% 10%, rgba(255,180,80,.45), transparent 55%), #170a08",
+  },
+  {
+    id: "starfield",
+    label: "Starfield",
+    swatch:
+      "radial-gradient(circle at 30% 40%, #fff 0 1px, transparent 1.5px), radial-gradient(circle at 70% 25%, #fff 0 1px, transparent 1.5px), radial-gradient(circle at 55% 75%, #fff 0 1px, transparent 1.5px), radial-gradient(circle at 80% 20%, rgba(171,116,255,.45), transparent 55%), #06060f",
+  },
+  {
+    id: "grid",
+    label: "Grid",
+    swatch:
+      "linear-gradient(rgba(255,255,255,.08) 1px, transparent 1px) 0 0 / 10px 10px, linear-gradient(90deg, rgba(255,255,255,.08) 1px, transparent 1px) 0 0 / 10px 10px, radial-gradient(circle at 50% 0%, rgba(171,116,255,.5), transparent 60%), #0b0a16",
+  },
+] as const;
+
+const layouts = [
+  ["centered", "Centered"],
+  ["left", "Avatar left"],
+  ["glass", "Glass panel"],
+  ["spotlight", "Spotlight"],
 ] as const;
 
 function Group({ children, label }: Readonly<{ children: ReactNode; label: string }>) {
@@ -248,12 +285,7 @@ export function CardDesigner({
 
         <Group label="Layout">
           <div className="grid grid-cols-2 gap-2">
-            {(
-              [
-                ["centered", "Centered"],
-                ["left", "Avatar left"],
-              ] as const
-            ).map(([id, label]) => (
+            {layouts.map(([id, label]) => (
               <label
                 key={id}
                 className={`flex cursor-pointer items-center justify-center gap-2 rounded-m3-lg border px-3 py-2.5 text-sm font-medium transition-colors ${

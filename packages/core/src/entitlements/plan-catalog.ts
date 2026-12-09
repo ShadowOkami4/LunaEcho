@@ -22,7 +22,7 @@ const unlimitedQuotas = {
 
 /**
  * Which modules Cloud withholds is a provisional product decision: Music, Automation, and Social
- * Notifications are not built, so their cost per server is still unknown.
+ * Notifications are built, but their cost per server has not been measured yet.
  */
 const cloudCapabilities = [
   "moderation",
@@ -33,6 +33,7 @@ const cloudCapabilities = [
   "voice-rooms",
   "logs",
   "utilities",
+  "starboard",
 ] as const satisfies readonly Capability[];
 
 /**

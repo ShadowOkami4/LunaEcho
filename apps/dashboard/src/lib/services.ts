@@ -18,6 +18,7 @@ import {
   ModerationActionService,
   LevelService,
   LogSettingsService,
+  StarboardService,
   ModerationSettingsService,
   ModuleSettingsService,
   MusicSettingsService,
@@ -39,6 +40,7 @@ export type DashboardServices = Readonly<{
   entitlements: EntitlementService;
   levels: LevelService;
   logs: LogSettingsService;
+  starboard: StarboardService;
   moderationCases: ModerationActionService;
   moderationSettings: ModerationSettingsService;
   moduleSettings: ModuleSettingsService;
@@ -90,6 +92,7 @@ async function createServices(options: ServiceOptions): Promise<DashboardService
     entitlements: new EntitlementService(createRuntimeEntitlementProvider(options.runtimeMode)),
     levels: new LevelService(db),
     logs: new LogSettingsService(db),
+    starboard: new StarboardService(db),
     moderationCases: new ModerationActionService(
       new DrizzleModerationCaseRepository(db),
       pino({ level: "silent" }),

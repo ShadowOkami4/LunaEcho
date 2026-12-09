@@ -228,35 +228,16 @@ export async function applyLevelUp(
   });
 }
 
-const voiceTickMilliseconds = 60_000;
+export const voiceTickMilliseconds = 60_000;
 
 /** Once a minute, members talking together in voice earn voice XP. */
 export class VoiceXpTicker {
-  private timer: ReturnType<typeof setInterval> | undefined;
-
   public constructor(
     private readonly service: LevelService,
     private readonly client: Client,
     private readonly moduleRuns: (guildId: string) => Promise<boolean>,
     private readonly logger: AppLogger,
   ) {}
-
-  public start(): void {
-    this.timer = setInterval(() => {
-      void this.tick().catch((error: unknown) => {
-        this.logger.error({ err: toError(error) }, "Voice XP tick failed");
-      });
-    }, voiceTickMilliseconds);
-    this.timer.unref();
-  }
-
-  public close(): Promise<void> {
-    if (this.timer !== undefined) {
-      clearInterval(this.timer);
-    }
-
-    return Promise.resolve();
-  }
 
   public async tick(): Promise<void> {
     for (const guild of this.client.guilds.cache.values()) {

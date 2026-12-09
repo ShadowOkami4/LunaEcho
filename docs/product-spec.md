@@ -54,6 +54,7 @@ server may use. Custom server-size brackets belong inside billing; they are not 
 | 09  | Automation           | `automation`           | Flexible trigger, condition, and action workflows                                  |
 | 10  | Social Notifications | `social-notifications` | YouTube, Twitch, and potentially other service notifications                       |
 | 11  | Utilities            | `utilities`            | Server and user information, polls, reminders, and general Discord tools           |
+| 12  | Starboard            | `starboard`            | Reposts messages that collect enough star reactions to a highlights channel        |
 
 New modules can be added later without turning LunaEcho into separate bots.
 

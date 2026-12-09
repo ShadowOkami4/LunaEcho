@@ -14,10 +14,10 @@ import {
 import type { Client } from "discord.js";
 
 import type { AppConfig } from "../config/environment.js";
-import type {
-  BotModule,
-  ModuleContext,
-  TaskHandler,
+import {
+  collectTaskHandlers,
+  type BotModule,
+  type ModuleContext,
 } from "../infrastructure/discord/bot-module.js";
 import {
   discordCommandSyncTarget,
@@ -32,6 +32,7 @@ import {
   resolveGatewayIntents,
 } from "../infrastructure/discord/gateway-intents.js";
 import { BotTaskRunner } from "../infrastructure/tasks/bot-task-runner.js";
+import { PeriodicJob } from "../infrastructure/tasks/periodic-job.js";
 import { createAutomationModule } from "../modules/automation/automation-module.js";
 import { createCommandDefinitions } from "../modules/command-definitions.js";
 import { createLevelsModule } from "../modules/levels/levels-module.js";
@@ -40,6 +41,7 @@ import { createModerationModule } from "../modules/moderation/moderation-module.
 import { createMusicModule } from "../modules/music/music-module.js";
 import { createRolesModule } from "../modules/roles/roles-module.js";
 import { createSocialModule } from "../modules/social/social-module.js";
+import { createStarboardModule } from "../modules/starboard/starboard-module.js";
 import { createSystemModule } from "../modules/system/system-module.js";
 import { createTicketsModule } from "../modules/tickets/tickets-module.js";
 import { createUtilitiesModule } from "../modules/utilities/utilities-module.js";
@@ -92,35 +94,30 @@ export async function createApplication(
     createTicketsModule(context, database.db),
     createAutomationModule(context, database.db),
     createSocialModule(context, database.db, config),
+    createStarboardModule(context, database.db),
     createLogsModule(context, database.db, moderation.actions, (channelId) =>
       voiceRooms.voiceRooms.isManagedRoom(channelId),
     ),
   ];
 
-  const taskQueue = new BotTaskQueue(database.db);
-  const tasks: Record<string, TaskHandler> = {
-    "settings-changed": (task) => {
-      for (const module of modules) {
-        module.invalidate?.(task.guildId);
-      }
-
-      return Promise.resolve();
-    },
-  };
-
-  for (const module of modules) {
-    Object.assign(tasks, module.tasks);
-  }
+  const commands = new CommandRegistry(modules.flatMap((module) => module.commands ?? []));
+  // The deploy script cannot start modules, so it reads a separate list; keep both in step.
+  const commandDefinitions = createCommandDefinitions();
+  commands.assertMatches(commandDefinitions);
 
   const taskRunner = new BotTaskRunner(
-    taskQueue,
-    new Map(Object.entries(tasks)),
+    new BotTaskQueue(database.db),
+    collectTaskHandlers(modules),
     logger.child({ component: "tasks" }),
+  );
+  const jobLogger = logger.child({ component: "jobs" });
+  const jobs = modules.flatMap((module) =>
+    (module.jobs ?? []).map((definition) => new PeriodicJob(definition, jobLogger)),
   );
   const gateway = new DiscordGateway({
     client,
     interactionDispatcher: new InteractionDispatcher(
-      new CommandRegistry(modules.flatMap((module) => module.commands ?? [])),
+      commands,
       entitlements,
       logger.child({ component: "discord.interactions" }),
       new ComponentInteractionRegistry(modules.flatMap((module) => module.components ?? [])),
@@ -131,9 +128,14 @@ export async function createApplication(
     messageCreateHandlers: modules.flatMap((module) => module.messageHandlers ?? []),
     readyHandlers: [
       ...modules.flatMap((module) => (module.onReady === undefined ? [] : [module.onReady])),
-      // Tasks such as posting panels need a ready client, so polling starts here.
+      // Tasks such as posting panels need a ready client, so polling and jobs start here.
       () => {
         taskRunner.start();
+
+        for (const job of jobs) {
+          job.start();
+        }
+
         return Promise.resolve();
       },
       // Managed bots (Cloud and Custom) keep their application's commands in sync themselves, so
@@ -144,7 +146,7 @@ export async function createApplication(
             async (ready: Client<true>) => {
               await syncApplicationCommands(
                 discordCommandSyncTarget(ready),
-                createCommandDefinitions(),
+                commandDefinitions,
                 logger.child({ component: "discord.commands" }),
               );
             },
@@ -163,6 +165,6 @@ export async function createApplication(
       moderationSettings: moderation.settings,
       moduleSettings,
     },
-    [taskRunner, ...modules.flatMap((module) => module.resources ?? []), database],
+    [taskRunner, ...jobs, ...modules.flatMap((module) => module.resources ?? []), database],
   );
 }
