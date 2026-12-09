@@ -247,6 +247,26 @@ describe("VoiceRoomService", () => {
     expect(repository.rooms.size).toBe(0);
   });
 
+  it("opens no room and names the permissions when the bot lacks them, then recovers", async () => {
+    const { move, platform } = await createWorld();
+    platform.missingPermissions = ["ManageChannels", "MoveMembers"];
+
+    await expect(move("alice", lobbyId)).resolves.toEqual([
+      {
+        kind: "creation-refused",
+        missing: ["ManageChannels", "MoveMembers"],
+        reason: "missing-permissions",
+      },
+    ]);
+    expect(platform.channelOf(guildId, "alice")).toBe(lobbyId);
+
+    // No cooldown starts, so the room opens as soon as an admin fixes the permissions.
+    platform.missingPermissions = [];
+    await move("alice", "general");
+    const events = await move("alice", lobbyId);
+    expect(events.map((event) => event.kind)).toEqual(["room-created"]);
+  });
+
   it("opens exactly one room per member when many join at once", async () => {
     const { platform, repository, service } = await createWorld();
     const members = Array.from({ length: 50 }, (_, index) => `member-${index}`);

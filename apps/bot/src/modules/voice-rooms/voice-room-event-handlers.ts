@@ -9,6 +9,20 @@ export function createVoiceRoomListeners(
   logger: AppLogger,
   loadTestBotIds: ReadonlySet<string>,
 ): readonly AnyEventListener[] {
+  const lastWarned = new Map<string, number>();
+  /** Once per server every ten minutes, so a busy lobby does not flood the log. */
+  const warnMissing = (guildId: string, missing: readonly string[]) => {
+    const now = Date.now();
+
+    if (now - (lastWarned.get(guildId) ?? 0) >= 600_000) {
+      lastWarned.set(guildId, now);
+      logger.warn(
+        { guildId, missing },
+        "Voice rooms cannot be created: the bot lacks permissions in the lobby's category",
+      );
+    }
+  };
+
   return [
     listen("voiceStateUpdate", "voice-rooms.voice-state", async (oldState, newState) => {
       const member = newState.member ?? oldState.member;
@@ -23,7 +37,11 @@ export function createVoiceRoomListeners(
       });
 
       for (const event of events) {
-        logger.debug({ event: event.kind, guildId: newState.guild.id }, "Voice room event");
+        if (event.kind === "creation-refused" && event.reason === "missing-permissions") {
+          warnMissing(newState.guild.id, event.missing);
+        } else {
+          logger.debug({ event: event.kind, guildId: newState.guild.id }, "Voice room event");
+        }
       }
     }),
     listen("channelDelete", "voice-rooms.channel-delete", async (channel) => {

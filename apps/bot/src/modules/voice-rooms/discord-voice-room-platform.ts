@@ -7,6 +7,7 @@ import type {
 import {
   ChannelType,
   PermissionFlagsBits,
+  PermissionsBitField,
   type Client,
   type Guild,
   type OverwriteData,
@@ -31,7 +32,39 @@ const botAllow = [
   PermissionFlagsBits.MoveMembers,
 ];
 
+/** Without these the bot cannot create a room or move its owner into it. */
+const requiredPermissions = [
+  "ViewChannel",
+  "Connect",
+  "ManageChannels",
+  "MoveMembers",
+] as const satisfies readonly (keyof typeof PermissionFlagsBits)[];
+
 const auditReason = "LunaEcho voice room";
+
+/**
+ * Discord rejects a new channel whose overwrites allow or deny any permission the bot lacks itself,
+ * and only administrators may set Manage Permissions on a channel. Keeping just the bits the bot
+ * holds lets the room be created; a permission it cannot pass on is simply left out.
+ *
+ * @param held The bot's permissions where the room is created, or null for an administrator.
+ */
+export function limitOverwrites(
+  overwrites: readonly OverwriteData[],
+  held: bigint | null,
+): OverwriteData[] {
+  if (held === null) {
+    return [...overwrites];
+  }
+
+  const allowed = held & ~PermissionFlagsBits.ManageRoles;
+
+  return overwrites.flatMap((overwrite) => {
+    const allow = PermissionsBitField.resolve(overwrite.allow ?? 0n) & allowed;
+    const deny = PermissionsBitField.resolve(overwrite.deny ?? 0n) & allowed;
+    return allow === 0n && deny === 0n ? [] : [{ ...overwrite, allow, deny }];
+  });
+}
 
 export class DiscordVoiceRoomPlatform implements VoiceRoomPlatform {
   public constructor(private readonly client: Client) {}
@@ -48,16 +81,20 @@ export class DiscordVoiceRoomPlatform implements VoiceRoomPlatform {
             type: overwrite.type,
           }))
         : [];
+    const parent = request.parentId ?? lobby?.parentId ?? null;
     const channel = await guild.channels.create({
       name: request.name,
-      parent: request.parentId ?? lobby?.parentId ?? null,
-      permissionOverwrites: [
-        ...lobbyOverwrites.filter(
-          (overwrite) => overwrite.id !== request.ownerId && overwrite.id !== this.botId(),
-        ),
-        { allow: ownerAllow, id: request.ownerId },
-        { allow: botAllow, id: this.botId() },
-      ],
+      parent,
+      permissionOverwrites: limitOverwrites(
+        [
+          ...lobbyOverwrites.filter(
+            (overwrite) => overwrite.id !== request.ownerId && overwrite.id !== this.botId(),
+          ),
+          { allow: ownerAllow, id: request.ownerId },
+          { allow: botAllow, id: this.botId() },
+        ],
+        this.heldPermissions(guild, parent),
+      ),
       reason: auditReason,
       type: ChannelType.GuildVoice,
       userLimit: request.userLimit,
@@ -96,15 +133,35 @@ export class DiscordVoiceRoomPlatform implements VoiceRoomPlatform {
     channelId: string,
     ownerId: string,
   ): Promise<void> {
-    await this.requireVoiceChannel(guildId, channelId).permissionOverwrites.edit(
+    const channel = this.requireVoiceChannel(guildId, channelId);
+    const me = channel.guild.members.me;
+    // Only what the bot holds itself can be granted; has() counts Administrator as everything.
+    const grantable = ownerPermissions.filter(
+      (name) => me?.permissionsIn(channel).has(name) ?? true,
+    );
+    await channel.permissionOverwrites.edit(
       ownerId,
-      Object.fromEntries(ownerPermissions.map((name) => [name, true])),
+      Object.fromEntries(grantable.map((name) => [name, true])),
       { reason: auditReason },
     );
   }
 
   public memberChannelId(guildId: string, userId: string): string | null {
     return this.client.guilds.cache.get(guildId)?.voiceStates.cache.get(userId)?.channelId ?? null;
+  }
+
+  public missingRoomPermissions(request: CreateRoomRequest): readonly string[] {
+    const guild = this.client.guilds.cache.get(request.guildId);
+    const lobby = guild?.channels.cache.get(request.lobbyChannelId);
+
+    if (guild === undefined) {
+      return [];
+    }
+
+    const held = this.heldPermissions(guild, request.parentId ?? lobby?.parentId ?? null);
+    return held === null
+      ? []
+      : requiredPermissions.filter((name) => (held & PermissionFlagsBits[name]) === 0n);
   }
 
   public async moveMember(guildId: string, userId: string, channelId: string): Promise<void> {
@@ -174,6 +231,24 @@ export class DiscordVoiceRoomPlatform implements VoiceRoomPlatform {
 
   public async setUserLimit(guildId: string, channelId: string, userLimit: number): Promise<void> {
     await this.requireVoiceChannel(guildId, channelId).setUserLimit(userLimit, auditReason);
+  }
+
+  /**
+   * What the bot may grant in a new channel under `parentId`: its server permissions narrowed by
+   * the category's overwrites. Null for an administrator, or when the bot's member is not cached
+   * (then Discord decides).
+   */
+  private heldPermissions(guild: Guild, parentId: string | null): bigint | null {
+    const me = guild.members.me;
+
+    if (me === null || me.permissions.has(PermissionFlagsBits.Administrator)) {
+      return null;
+    }
+
+    const parent = parentId === null ? undefined : guild.channels.cache.get(parentId);
+    return parent === undefined
+      ? me.permissions.bitfield
+      : me.permissions.bitfield & me.permissionsIn(parent).bitfield;
   }
 
   private botId(): string {

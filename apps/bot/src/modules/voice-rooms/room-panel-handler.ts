@@ -6,7 +6,14 @@ import {
   type RoomActionResult,
   type VoiceRoomService,
 } from "@lunaecho/modules";
-import { LabelBuilder, ModalBuilder, TextInputBuilder, TextInputStyle } from "discord.js";
+import {
+  DiscordAPIError,
+  LabelBuilder,
+  ModalBuilder,
+  RESTJSONErrorCodes,
+  TextInputBuilder,
+  TextInputStyle,
+} from "discord.js";
 
 import type {
   ComponentInteractionHandler,
@@ -23,6 +30,8 @@ import {
 } from "./room-panel.js";
 
 const fieldId = "value";
+const missingPermissionsMessage =
+  "LunaEcho is missing a permission for that. Ask a server admin to give its role Manage Channels, Manage Permissions, and Move Members.";
 
 function form(
   customId: string,
@@ -103,12 +112,19 @@ export class RoomPanelHandler implements ComponentInteractionHandler {
         );
       }
     } catch (error) {
-      if (!(error instanceof VoiceRoomInputError)) {
+      const message =
+        error instanceof VoiceRoomInputError
+          ? error.message
+          : error instanceof DiscordAPIError && error.code === RESTJSONErrorCodes.MissingPermissions
+            ? missingPermissionsMessage
+            : undefined;
+
+      if (message === undefined) {
         throw error;
       }
 
       const info = await this.service.getRoomInfo(guildId, actor);
-      await updatePanel(interaction, createRoomPanel(info, actor.userId, error.message));
+      await updatePanel(interaction, createRoomPanel(info, actor.userId, message));
       return;
     }
 

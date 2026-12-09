@@ -30,6 +30,12 @@ export type VoiceRoomEvent =
       /** "member-left": they moved on from the lobby before their room was ready. */
       reason: "cooldown" | "limit-reached" | "member-left" | "module-off";
     }>
+  | Readonly<{
+      kind: "creation-refused";
+      /** The bot lacks permissions it needs, so asking Discord would only fail. */
+      missing: readonly string[];
+      reason: "missing-permissions";
+    }>
   | Readonly<{ kind: "moved-to-own-room"; room: VoiceRoom }>
   | Readonly<{ kind: "room-created"; room: VoiceRoom }>
   | Readonly<{ kind: "room-deleted"; channelId: string }>;
@@ -523,14 +529,21 @@ export class VoiceRoomService {
       return { kind: "creation-refused", reason: "limit-reached" };
     }
 
-    const roomChannelId = await this.platform.createRoom({
+    const request = {
       guildId: change.guildId,
       lobbyChannelId: lobby.channelId,
       name: renderRoomName(lobby.nameTemplate, change.displayName),
       ownerId: change.userId,
       parentId: lobby.categoryId,
       userLimit: lobby.userLimit,
-    });
+    };
+    const missing = this.platform.missingRoomPermissions(request);
+
+    if (missing.length > 0) {
+      return { kind: "creation-refused", missing, reason: "missing-permissions" };
+    }
+
+    const roomChannelId = await this.platform.createRoom(request);
     const room: VoiceRoom = {
       channelId: roomChannelId,
       createdAt: this.clock(),
