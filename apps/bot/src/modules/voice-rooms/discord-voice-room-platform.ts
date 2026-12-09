@@ -103,6 +103,10 @@ export class DiscordVoiceRoomPlatform implements VoiceRoomPlatform {
     );
   }
 
+  public memberChannelId(guildId: string, userId: string): string | null {
+    return this.client.guilds.cache.get(guildId)?.voiceStates.cache.get(userId)?.channelId ?? null;
+  }
+
   public async moveMember(guildId: string, userId: string, channelId: string): Promise<void> {
     // Editing by id works without the member being cached.
     await this.requireGuild(guildId).members.edit(userId, { channel: channelId });

@@ -155,6 +155,10 @@ export class SimulatedVoicePlatform implements VoiceRoomPlatform {
     return this.connections.get(`${guildId}:${userId}`) ?? null;
   }
 
+  public memberChannelId(guildId: string, userId: string): string | null {
+    return this.channelOf(guildId, userId);
+  }
+
   public async createRoom(request: CreateRoomRequest): Promise<string> {
     await this.apiCall();
     const channelId = `room-${this.nextChannelNumber}`;

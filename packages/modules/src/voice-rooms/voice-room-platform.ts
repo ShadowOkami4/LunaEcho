@@ -29,6 +29,11 @@ export interface VoiceRoomPlatform {
   disconnectMember(guildId: string, userId: string): Promise<void>;
   getRoomDetails(guildId: string, channelId: string): RoomDetails | undefined;
   grantOwnerPermissions(guildId: string, channelId: string, ownerId: string): Promise<void>;
+  /**
+   * The voice channel a member is connected to right now, read from the voice state cache. It can
+   * be ahead of the event being handled when a member hops between channels quickly.
+   */
+  memberChannelId(guildId: string, userId: string): string | null;
   moveMember(guildId: string, userId: string, channelId: string): Promise<void>;
   /** Member ids currently connected to a channel, read from the voice state cache. */
   occupantIds(guildId: string, channelId: string): readonly string[];

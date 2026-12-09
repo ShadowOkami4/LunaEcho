@@ -148,9 +148,62 @@ describe("VoiceRoomService", () => {
     ]);
   });
 
-  it("deletes the new room when the member left the lobby before being moved", async () => {
+  it("ignores a lobby join when the member already moved on", async () => {
+    const { platform, repository, service } = await createWorld();
+    const join = platform.setMemberChannel(guildId, "alice", lobbyId);
+    platform.setMemberChannel(guildId, "alice", "general");
+    const callsBefore = platform.apiCalls;
+
+    await expect(service.handleVoiceStateChange(join)).resolves.toEqual([]);
+    expect(repository.rooms.size).toBe(0);
+    expect(platform.apiCalls).toBe(callsBefore);
+    expect(platform.channelOf(guildId, "alice")).toBe("general");
+  });
+
+  it("leaves a member where they hopped to while their room was being created", async () => {
+    class HoppingPlatform extends SimulatedVoicePlatform {
+      public override async createRoom(
+        request: Parameters<SimulatedVoicePlatform["createRoom"]>[0],
+      ): Promise<string> {
+        const channelId = await super.createRoom(request);
+        this.setMemberChannel(guildId, request.ownerId, "general");
+        return channelId;
+      }
+    }
     const repository = new InMemoryVoiceRoomRepository();
-    const platform = new SimulatedVoicePlatform();
+    const platform = new HoppingPlatform();
+    const service = new VoiceRoomService(repository, platform);
+    platform.addChannel(guildId, lobbyId);
+    platform.addChannel(guildId, "general");
+    await service.saveLobby({
+      actorId: "admin",
+      categoryId: null,
+      channelId: lobbyId,
+      guildId,
+      nameTemplate: "{user}",
+      userLimit: 0,
+    });
+
+    await expect(
+      service.handleVoiceStateChange(platform.setMemberChannel(guildId, "alice", lobbyId)),
+    ).resolves.toEqual([{ kind: "creation-refused", reason: "member-left" }]);
+    expect(platform.channelOf(guildId, "alice")).toBe("general");
+    expect(repository.rooms.size).toBe(0);
+    expect(platform.channelCount).toBe(2);
+  });
+
+  it("deletes the new room without an error when the member left voice before the move", async () => {
+    class LeavingPlatform extends SimulatedVoicePlatform {
+      public override async createRoom(
+        request: Parameters<SimulatedVoicePlatform["createRoom"]>[0],
+      ): Promise<string> {
+        const channelId = await super.createRoom(request);
+        this.setMemberChannel(guildId, request.ownerId, null);
+        return channelId;
+      }
+    }
+    const repository = new InMemoryVoiceRoomRepository();
+    const platform = new LeavingPlatform();
     const service = new VoiceRoomService(repository, platform);
     platform.addChannel(guildId, lobbyId);
     await service.saveLobby({
@@ -161,12 +214,37 @@ describe("VoiceRoomService", () => {
       nameTemplate: "{user}",
       userLimit: 0,
     });
-    const join = platform.setMemberChannel(guildId, "alice", lobbyId);
-    platform.setMemberChannel(guildId, "alice", null);
 
-    await expect(service.handleVoiceStateChange(join)).rejects.toThrow("not connected");
+    await expect(
+      service.handleVoiceStateChange(platform.setMemberChannel(guildId, "alice", lobbyId)),
+    ).resolves.toEqual([{ kind: "creation-refused", reason: "member-left" }]);
     expect(repository.rooms.size).toBe(0);
     expect(platform.channelCount).toBe(1);
+  });
+
+  it("gives an owner their room back when they step into the lobby during the cooldown", async () => {
+    const { move, platform, repository } = await createWorld();
+    await move("alice", lobbyId);
+    const roomId = platform.channelOf(guildId, "alice") ?? "";
+
+    const events = await move("alice", lobbyId);
+
+    expect(events).toMatchObject([{ kind: "moved-to-own-room", room: { channelId: roomId } }]);
+    expect(platform.channelOf(guildId, "alice")).toBe(roomId);
+    expect(repository.rooms.size).toBe(1);
+  });
+
+  it("still deletes the room when its owner passed through the lobby and left", async () => {
+    const { move, platform, repository, service } = await createWorld();
+    await move("alice", lobbyId);
+    const roomId = platform.channelOf(guildId, "alice") ?? "";
+    const backToLobby = platform.setMemberChannel(guildId, "alice", lobbyId);
+    platform.setMemberChannel(guildId, "alice", null);
+
+    await expect(service.handleVoiceStateChange(backToLobby)).resolves.toEqual([
+      { channelId: roomId, kind: "room-deleted" },
+    ]);
+    expect(repository.rooms.size).toBe(0);
   });
 
   it("opens exactly one room per member when many join at once", async () => {
